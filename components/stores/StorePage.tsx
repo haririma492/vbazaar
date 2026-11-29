@@ -50,6 +50,7 @@ type Page = {
   status: { en: string; fa: string; tone: string };
   products: Product[];
   walkUrl: string | null;
+  smoothWalk?: { ready: boolean; busy: boolean; note: string | null } | null;
   walkProjection: Walk["projection"] | null;
   editUrl?: string | null;
   music?: Track[];
@@ -227,6 +228,25 @@ export default function StorePage({ slug }: { slug: string }) {
           <a href={page.walkUrl} target="_blank" rel="noreferrer" className={`${KEY} mt-3 inline-flex items-center`}>
             باز کردن تور آزاد · PlayCanvas Free Tour ↗
           </a>
+          {page.smoothWalk && (
+            <div className="mt-3">
+              <button
+                type="button"
+                className={QUIET}
+                disabled={savingFormat || page.smoothWalk.busy || page.smoothWalk.ready}
+                onClick={async () => {
+                  setSavingFormat(true);
+                  setFormatError(null);
+                  try { await act({ action: "smoothWalk" }); }
+                  catch (error) { setFormatError((error as Error).message); }
+                  finally { setSavingFormat(false); }
+                }}
+              >
+                {page.smoothWalk.ready ? "Smooth Free Tour ready" : page.smoothWalk.busy ? "Generating smooth Free Tour…" : "Generate smooth Free Tour"}
+              </button>
+              {page.smoothWalk.note && <p className="mt-1 text-sm text-white/70">{page.smoothWalk.note}</p>}
+            </div>
+          )}
           {formatError && <Said text={formatError} />}
         </Card>
       )}
