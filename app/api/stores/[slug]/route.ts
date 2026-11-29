@@ -34,7 +34,7 @@ import { NextRequest } from "next/server";
 import { MAX_WALK_AUDIO_BYTES, isWalkAudioKey, isWalkAudioType, walkAudioKey } from "@/lib/splats/keys";
 import { presignDownload, presignGet, r2Config, readCatalogue, readMastersText, readWalks, signImageHeaders, signImagePutUrl, writeCatalogue, writeMastersBytes, writeWalks } from "@/lib/splats/r2";
 import { UNITS, formatCents, readPrice, type Unit } from "@/lib/splats/catalogue";
-import { MAX_RADIOS, MAX_TRACKS, musicOf, radiosOf, setRadio, setRadios, setTrack } from "@/lib/splats/walks";
+import { MAX_RADIOS, MAX_TRACKS, musicOf, radiosOf, setProjection, setRadio, setRadios, setTrack } from "@/lib/splats/walks";
 import { radioSourceOf, sourceInCatalogue } from "@/lib/radio";
 import { e164 } from "@/lib/stores/textRules";
 import { radioCatalogue } from "@/lib/radioServer";
@@ -105,6 +105,7 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     status: statusOf(o.s),
     products: c?.products ?? [],
     // A published store's walk has its short address; the editor always opens the video by its key.
+    walkProjection: walk?.projection ?? null,
     walkUrl: o.s.out.walk ? storeWalkPath(o.s.slug) : null,
     editUrl: o.s.out.walk ? `${storeWalkPath(o.s.slug)}?edit=1` : null,
   });
@@ -599,6 +600,21 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
   }
 
   if (who !== "operator") return fail(403, "Only the bazaar's operator can do that.");
+
+  if (body.action === "walkProjection") {
+    if (!s.out.walk) return fail(409, "The store's walk is not made yet.");
+    const projection = body.projection;
+    if (projection !== null && projection !== "equirect" && projection !== "eac" && projection !== "flat") {
+      return fail(400, "Choose auto detect, 360° video, 360° EAC, or flat video.");
+    }
+    const walks = await readWalks();
+    const walk = walks.walks[s.out.walk];
+    if (!walk) return fail(409, "The store's walk settings are not ready yet.");
+    if ((walk.projection ?? null) !== projection) {
+      await writeWalks(setProjection(walks, s.out.walk, projection), walks);
+    }
+    return ok();
+  }
 
   if (body.action === "publish") {
     if (!s.out.walk) return fail(409, "The store's walk is not made yet.");

@@ -40,6 +40,7 @@ import TidyCard from "./TidyCard";
 import WalkFrame from "./WalkFrame";
 import InstagramCard from "./InstagramCard";
 import MusicCard, { type Track } from "./MusicCard";
+import type { Walk } from "@/lib/splats/walks";
 import type { RadioSource } from "@/lib/radio";
 import { Bi, Card, FIELD, FilePick, KEY, QUIET, Said, Steps, Thread, type StepView } from "./ui";
 
@@ -49,6 +50,7 @@ type Page = {
   status: { en: string; fa: string; tone: string };
   products: Product[];
   walkUrl: string | null;
+  walkProjection: Walk["projection"] | null;
   editUrl?: string | null;
   music?: Track[];
   radio?: RadioSource | null;
@@ -137,6 +139,8 @@ export default function StorePage({ slug }: { slug: string }) {
   const [err, setErr] = useState<string | null>(null);
   /** The operator looking at the page as the store's owner sees it. */
   const [asOwner, setAsOwner] = useState(false);
+  const [savingFormat, setSavingFormat] = useState(false);
+  const [formatError, setFormatError] = useState<string | null>(null);
   const api = `/api/stores/${slug}`;
   const agentRows = useAgentRows(api);
 
@@ -191,6 +195,41 @@ export default function StorePage({ slug }: { slug: string }) {
         )}
       </header>
 
+      {op && page.walkUrl && (
+        <Card>
+          <label htmlFor="walk-format" className="block text-[16px] font-bold">
+            <Bi fa="نوع ویدیوی تور آزاد" en="Free Tour video format" />
+          </label>
+          <select
+            id="walk-format"
+            dir="ltr"
+            className={`${FIELD} mt-2`}
+            value={page.walkProjection ?? "auto"}
+            disabled={savingFormat}
+            onChange={async (event) => {
+              const projection = event.target.value;
+              setSavingFormat(true);
+              setFormatError(null);
+              try {
+                await act({ action: "walkProjection", projection: projection === "auto" ? null : projection });
+              } catch (error) {
+                setFormatError((error as Error).message);
+              } finally {
+                setSavingFormat(false);
+              }
+            }}
+          >
+            <option value="auto">Auto detect · تشخیص خودکار</option>
+            <option value="equirect">360° video (equirectangular) · ویدیوی ۳۶۰ درجه</option>
+            <option value="eac">360° video (EAC)</option>
+            <option value="flat">Flat video · ویدیوی معمولی</option>
+          </select>
+          <a href={page.walkUrl} target="_blank" rel="noreferrer" className={`${KEY} mt-3 inline-flex items-center`}>
+            باز کردن تور آزاد · Open Free Tour ↗
+          </a>
+          {formatError && <Said text={formatError} />}
+        </Card>
+      )}
       {!op && page.walkUrl && <WalkFrame url={page.walkUrl} />}
 
       <Card><Details page={page} save={async (edits) => { await act({ action: "edit", edits }); }} /></Card>
@@ -199,8 +238,7 @@ export default function StorePage({ slug }: { slug: string }) {
 
       {op && <Card>
         <div className="flex flex-wrap items-center gap-2">
-          {page.walkUrl ? <a href={page.walkUrl} target="_blank" rel="noreferrer" className={KEY + " inline-flex items-center"}>قدم زدن در فروشگاه · Walk the store ↗</a>
-            : <p className="text-[13px] text-white/55">The walk appears here once the Video agent has made it. · پس از آماده شدن ویدیو</p>}
+          {!page.walkUrl && <p className="text-[13px] text-white/55">The walk appears here once the Video agent has made it. · پس از آماده شدن ویدیو</p>}
           {op && page.editUrl && <a href={page.editUrl} target="_blank" rel="noreferrer" className={QUIET + " inline-flex items-center"}>Edit tags by hand ↗</a>}
           {op && !s.live && page.walkUrl && (
             <button type="button" className={KEY} onClick={() => void act({ action: "publish" })}>انتشار در بازار · Publish</button>
