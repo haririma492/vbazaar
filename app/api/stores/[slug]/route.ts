@@ -32,7 +32,7 @@
 import { mediaPath } from "@/lib/splats/media";
 import { NextRequest } from "next/server";
 import { MAX_WALK_AUDIO_BYTES, isWalkAudioKey, isWalkAudioType, walkAudioKey } from "@/lib/splats/keys";
-import { presignDownload, presignGet, r2Config, readCatalogue, readMastersText, readWalks, signImageHeaders, signImagePutUrl, writeCatalogue, writeMastersBytes, writeWalks } from "@/lib/splats/r2";
+import { presignDownload, presignGet, r2Config, readCatalogue, readMastersText, readWalks, signImageHeaders, signImagePutUrl, writeCatalogue, writeMastersBytes, writeWalks, webObjectExists } from "@/lib/splats/r2";
 import { UNITS, formatCents, readPrice, type Unit } from "@/lib/splats/catalogue";
 import { MAX_RADIOS, MAX_TRACKS, musicOf, radiosOf, setProjection, setRadio, setRadios, setTrack } from "@/lib/splats/walks";
 import { radioSourceOf, sourceInCatalogue } from "@/lib/radio";
@@ -54,6 +54,8 @@ import { buildShelfFilm } from "@/lib/stores/shelfFilm";
 import { findShelves } from "@/lib/stores/shelfFinder";
 import { buildShelves, readShelves } from "@/lib/stores/levelsJob";
 import { buildStoreMap, readStoreMap } from "@/lib/stores/mapJob";
+import { SMOOTH_WALK_JOB, startSmoothWalk } from "@/lib/stores/smoothWalk";
+import { smoothWalkKey } from "@/lib/stores/smoothWalkKey";
 import { readJob } from "@/lib/stores/jobState";
 import { cutJob, cutParts, startCutJob } from "@/lib/splats/cut-job";
 import { nameFromTitles, readTitleList, readTitles } from "@/lib/stores/titles";
@@ -96,7 +98,15 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
   const c = await readCatalogue(sceneOf(o.s.slug)).catch(() => null);
   const walk = o.s.out.walk ? (await readWalks().catch(() => null))?.walks[o.s.out.walk] : undefined;
   const base = r2Config().publicBase;
+  const smooth = o.who === "operator" && o.s.out.walk && walk?.projection !== "flat"
+    ? smoothWalkKey(o.s.out.walk, walk?.rev) : null;
+  const smoothJob = smooth ? await readJob(SMOOTH_WALK_JOB) : null;
   return ok({
+    smoothWalk: smooth ? {
+      ready: await webObjectExists(smooth).catch(() => false),
+      busy: Boolean(smoothJob?.busy && Date.now() - Date.parse(smoothJob.at) < 6 * 3600_000),
+      note: smoothJob?.key === smooth ? smoothJob.note ?? null : null,
+    } : null,
     music: musicOf(walk).map((key) => ({ key, url: base ? `${base}/${key}` : null })),
     radio: radioSourceOf(walk?.radio),
     radios: radiosOf(walk),
@@ -601,10 +611,21 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
 
   if (who !== "operator") return fail(403, "Only the bazaar's operator can do that.");
 
+  if (body.action === "smoothWalk") {
+    if (s.slug !== "nuttime" || !s.out.walk) return fail(404, "No Nuttime walk to process.");
+    const walk = (await readWalks()).walks[s.out.walk];
+    const output = smoothWalkKey(s.out.walk, walk?.rev);
+    if (!walk || walk.projection === "flat" || !output) return fail(409, "Nuttime needs a 360° walk.");
+    if (await webObjectExists(output)) return ok({ ready: true });
+    if (!startSmoothWalk(s.out.walk, output)) return fail(409, "A smooth copy is already being made.");
+    return ok({ started: true });
+  }
+
   if (body.action === "walkProjection") {
     if (!s.out.walk) return fail(409, "The store's walk is not made yet.");
-    const projection = body.projection;
-    if (projection !== null && projection !== "equirect" && projection !== "eac" && projection !== "flat") {
+    const requested = body.projection;
+    const projection = requested === "equirect" || requested === "eac" || requested === "flat" ? requested : null;
+    if (projection === null && requested !== null) {
       return fail(400, "Choose auto detect, 360° video, 360° EAC, or flat video.");
     }
     const walks = await readWalks();

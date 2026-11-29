@@ -53,6 +53,7 @@
  *   …&edit=1                                place doors (operator token, like /vca/splat)
  */
 
+import { smoothWalkKey } from "@/lib/stores/smoothWalkKey";
 import StoreLogo from "@/components/brand/StoreLogo";
 import TourBazaarLink from "@/components/brand/TourBazaarLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -224,7 +225,7 @@ function hasPhoneCopy(url: string): Promise<boolean> {
  * (`masters/…`) comes through the server's short-lived link.
  */
 /** `rev`: the walk's cut count (`Walk.rev`) — a cut video keeps its name, so the address changes instead. */
-async function srcFor(key: string, rev?: number): Promise<string | null> {
+async function srcFor(key: string, rev?: number, useSmooth = false): Promise<string | null> {
   if (isPhoneVideoKey(key)) return `/api/splats/walks/video?key=${encodeURIComponent(key)}`;
   // ⚠️ THE WALK VIDEOS ARE PRIVATE (owner, 2026-11-06): every one is played
   // through `/api/media`, which hands this visitor a link that expires
@@ -239,6 +240,8 @@ async function srcFor(key: string, rev?: number): Promise<string | null> {
   // swapping copies mid-walk froze it worse. The 4K copy is the same walk, same
   // trim. The operator's pages (?edit=1, ?spots=1) keep the full-size copy.
   const operator = typeof window !== "undefined" && /[?&](edit|spots)=1\b/.test(window.location.search);
+  const smooth = !operator && useSmooth ? smoothWalkKey(key, rev) : null;
+  if (smooth && await hasPhoneCopy(mediaPath(smooth))) return mediaPath(smooth);
   if (!operator && !isPhoneCopy(key)) {
     const phone = `${base}/${phoneKeyOf(key)}${r}`;
     if (await hasPhoneCopy(phone)) return phone;
@@ -927,7 +930,7 @@ export default function Walk360({ walkKey }: { walkKey?: string } = {}) {
       });
       layer.ready.catch(() => {}); // a preload nobody used fails quietly
       void (async () => {
-        const via = opts.src !== undefined ? (opts.src && toMediaUrl(opts.src)) : opts.key ? await srcFor(opts.key, walkOf(walksNow, opts.key)?.rev) : null;
+        const via = opts.src !== undefined ? (opts.src && toMediaUrl(opts.src)) : opts.key ? await srcFor(opts.key, walkOf(walksNow, opts.key)?.rev, !forcedFlat && projection !== "flat") : null;
         // ⚠️ A SPHERE'S VIDEO MUST NOT ARRIVE BY A CROSS-ORIGIN REDIRECT (iOS Safari taints it): the signed link itself.
         const src = via && !phoneVideo ? await directMediaUrl(via) : via;
         if (via && !phoneVideo && via.startsWith("/api/media/")) viaPath = via;
