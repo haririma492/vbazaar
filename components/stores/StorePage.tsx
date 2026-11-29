@@ -225,7 +225,7 @@ export default function StorePage({ slug }: { slug: string }) {
             <option value="flat">Flat video · ویدیوی معمولی</option>
           </select>
           <a href={page.walkUrl} target="_blank" rel="noreferrer" className={`${KEY} mt-3 inline-flex items-center`}>
-            باز کردن تور آزاد · Open Free Tour ↗
+            باز کردن تور آزاد · PlayCanvas Free Tour ↗
           </a>
           {formatError && <Said text={formatError} />}
         </Card>
