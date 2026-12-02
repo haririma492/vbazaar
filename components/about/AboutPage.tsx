@@ -148,7 +148,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
         <section className="ab-sec" aria-labelledby="ab-contact">
           <div className="hm-wrap">
             <h2 className="vs-h3" id="ab-contact">{t.contactH}</h2>
-            <p className="ab-text" dir="ltr">Olgoo Enterprise Services Inc. · 238 Doris Ave, North York, ON M2N 6W1 · <a href="tel:+14168001418">+1-416-800-1418</a> · <a href="mailto:admin@olgoo.com">admin@olgoo.com</a></p>
+            <p className="ab-text" dir="ltr">Olgoo Enterprise Services Inc. · <a href="tel:+14168001418">+1-416-800-1418</a> · <a href="mailto:admin@olgoo.com">admin@olgoo.com</a></p>
           </div>
         </section>
       </main>

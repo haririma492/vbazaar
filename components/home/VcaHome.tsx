@@ -85,7 +85,7 @@ export default async function VcaHome({ lang }: { lang: Lang }) {
       <main dangerouslySetInnerHTML={{ __html: body }} />
       <footer className="vb-foot">
         <p><a href={t.aboutHref}>{t.about}</a> · <a href={t.olgoo}>{t.by}</a> · <a href={t.contact}>{t.contactL}</a></p>
-        <p dir="ltr">Olgoo · 238 Doris Ave, North York, ON M2N 6W1 · <a href="tel:+14168001418">+1-416-800-1418</a> · <a href="mailto:admin@olgoo.com">admin@olgoo.com</a></p>
+        <p dir="ltr">Olgoo · <a href="tel:+14168001418">+1-416-800-1418</a> · <a href="mailto:admin@olgoo.com">admin@olgoo.com</a></p>
         <p>{t.tm}</p>
       </footer>
       <HomeBehaviour lang={lang} />

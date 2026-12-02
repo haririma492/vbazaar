@@ -99,7 +99,6 @@ export const ORG = {
   name: "Olgoo",
   url: "https://olgoo.com/",
   telephone: "+1-416-800-1418",
-  address: { "@type": "PostalAddress", streetAddress: "238 Doris Ave", addressLocality: "North York", addressRegion: "ON", postalCode: "M2N 6W1", addressCountry: "CA" },
 };
 
 /** The home page's JSON-LD @graph, in its language. The FAQPage comes from the visible FAQ (content/olgoo-vca/faq.json). */
