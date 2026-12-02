@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 import { PAGES, SITE_NAME, homeJsonLd, indexable } from "@/lib/seo";
 import HomeBehaviour from "./HomeBehaviour";
-import BazaarDirectory from "./BazaarDirectory";
+import BazaarDirectory, { FeaturedLinks } from "./BazaarDirectory";
 import { readDirectory } from "@/lib/stores/directory";
 import "@/content/olgoo-vca/vca.css";
 import "./home.css";
@@ -69,6 +69,7 @@ export default async function VcaHome({ lang }: { lang: Lang }) {
           <a href={t.otherHref} hrefLang={t.otherLang} lang={t.otherLang} className="vb-lang">{t.other}</a>
         </nav>
       </header>
+      <FeaturedLinks lang={lang} />
       <div className="vb-logo">
         {/* Beside the logo (owner, 2026-11-03): registration is open, the first alley (راسته) opens soon.
             The line leads to the page's own sign-up form (#pilot). */}

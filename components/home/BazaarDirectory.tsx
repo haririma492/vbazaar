@@ -21,6 +21,18 @@ const FEATURED_NAMES: Record<string, { en: string; fa: string }> = {
   nuttime: { en: "Nut Time", fa: "نات تایم" },
 };
 
+/** The three featured stores as links, at the very top of the page, above the logo (owner, 2026-12-02). */
+export function FeaturedLinks({ lang }: { lang: Lang }) {
+  const nameIn = (n: { en: string; fa: string }) => (lang === "fa" ? n.fa || n.en : n.en || n.fa);
+  return (
+    <nav className="vb-dir-links" aria-label={lang === "fa" ? "فروشگاه‌ها" : "Stores"}>
+      {FEATURED_SLUGS.map((slug) => (
+        <a key={slug} href={`/${slug}`} className="vb-dir-link">{nameIn(FEATURED_NAMES[slug] ?? { en: slug, fa: slug })}</a>
+      ))}
+    </nav>
+  );
+}
+
 export default function BazaarDirectory({ lang, dir }: { lang: Lang; dir: Directory }) {
   if (!dir.places.length && !dir.stores.length) return null;
   const t = T[lang];
@@ -41,11 +53,6 @@ export default function BazaarDirectory({ lang, dir }: { lang: Lang; dir: Direct
   return (
     <section className="vb-dir" aria-label={t.stores}>
       {featured.length > 0 && (<>
-        <nav className="vb-dir-links" aria-label={t.stores}>
-          {featured.map(({ slug }) => (
-            <a key={slug} href={`/${slug}`} className="vb-dir-link">{nameIn(FEATURED_NAMES[slug] ?? { en: slug, fa: slug })}</a>
-          ))}
-        </nav>
         <h2>{t.stores}</h2>
         <div className="vb-dir-grid">
           {featured.map(({ slug, store }) => {
