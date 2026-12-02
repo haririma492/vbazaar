@@ -18,12 +18,25 @@ export const PAGES = {
   // store" stays olgoo.com/virtual-stores' search term.
   home: {
     path: "/",
-    title: "بازار مجازی | مغازه و خیابانی که مشتری در آن قدم می‌زند و می‌خرد",
-    description: "بازار مجازی VCA™‎: مغازه، خیابان یا پاساژ شما آنلاین؛ مشتری در آن قدم می‌زند، می‌گردد و می‌خرد، بدون اپ و در هر مرورگر. تور مجازی فروشگاه از ۳٬۵۰۰ دلار کانادا.",
+    title: "بازار مجازی | فروشگاه‌های نمونه، قدم بزنید و خرید کنید",
+    description: "فروشگاه‌های نمونه بازار مجازی را ببینید: در هر فروشگاه قدم بزنید، بگردید و بدون اپ خرید کنید. شرایط خدمات تور مجازی و ویجت وب‌سایت را هم در همین صفحه ببینید.",
     h1: "بازار مجازی",
   },
   homeEn: {
     path: "/en",
+    title: "Virtual Bazaar | Sample Stores You Can Walk Into Online",
+    description: "Walk into the Virtual Bazaar's sample stores in any browser, browse and shop online. Read the terms: virtual tours and website widgets are free to use.",
+    h1: "Virtual Bazaar",
+  },
+  // The Virtual Bazaar page (owner, 2026-12-02): the VCA copy, the places and the other stores, reached from the menu.
+  bazaar: {
+    path: "/bazaar",
+    title: "بازار مجازی | مغازه و خیابانی که مشتری در آن قدم می‌زند و می‌خرد",
+    description: "بازار مجازی VCA™‎: مغازه، خیابان یا پاساژ شما آنلاین؛ مشتری در آن قدم می‌زند، می‌گردد و می‌خرد، بدون اپ و در هر مرورگر. تور مجازی فروشگاه از ۳٬۵۰۰ دلار کانادا.",
+    h1: "بازار مجازی",
+  },
+  bazaarEn: {
+    path: "/en/bazaar",
     title: "Virtual Bazaar: Walk-in Stores & Shopping Streets Online | VCA™",
     description: "Virtual Bazaar by VCA™: your store, street or plaza online, where shoppers walk in, browse and buy in any browser. Virtual stores from $3,500 CAD.",
     h1: "Virtual Bazaar",
@@ -102,23 +115,25 @@ export const ORG = {
   address: { "@type": "PostalAddress", streetAddress: "238 Doris Ave", addressLocality: "North York", addressRegion: "ON", postalCode: "M2N 6W1", addressCountry: "CA" },
 };
 
-/** The home page's JSON-LD @graph, in its language. The FAQPage comes from the visible FAQ (content/olgoo-vca/faq.json). */
-export function homeJsonLd(lang: "fa" | "en", faq: { q: string; a: string }[]) {
-  const page = lang === "fa" ? PAGES.home : PAGES.homeEn;
+/**
+ * A page's JSON-LD @graph, in its language. `service` adds the VCA service and its offer (the Virtual Bazaar page);
+ * `faq` adds a FAQPage built from the visible FAQ on that page (content/olgoo-vca/faq.json).
+ */
+export function siteJsonLd(lang: "fa" | "en", page: { path: string; title: string; description: string }, opts: { service?: boolean; faq?: { q: string; a: string }[] } = {}) {
   const url = `${SITE}${page.path}`;
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      ORG,
-      { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: SITE_NAME.fa, alternateName: SITE_NAME.en, inLanguage: ["fa", "en"], publisher: { "@id": ORG["@id"] } },
-      { "@type": "WebPage", "@id": `${url}#webpage`, url, name: page.title, description: page.description, isPartOf: { "@id": `${SITE}/#website` }, inLanguage: lang, about: { "@id": `${url}#service` } },
-      {
-        "@type": "Service", "@id": `${url}#service`, name: lang === "fa" ? "بازار مجازی VCA™‎ — تور مجازی فروشگاه" : "VCA™ Virtual Bazaar — walk-in virtual stores",
-        serviceType: lang === "fa" ? "فروشگاه مجازی" : "Virtual store", provider: { "@id": ORG["@id"] }, areaServed: { "@type": "Country", name: "Canada" },
-        offers: { "@type": "Offer", price: "3500", priceCurrency: "CAD", url: `${url}#packages` },
-      },
-      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: lang === "fa" ? SITE_NAME.fa : SITE_NAME.en, item: url }] },
-      { "@type": "FAQPage", mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
-    ],
-  };
+  const graph: unknown[] = [
+    ORG,
+    { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: SITE_NAME.fa, alternateName: SITE_NAME.en, inLanguage: ["fa", "en"], publisher: { "@id": ORG["@id"] } },
+    { "@type": "WebPage", "@id": `${url}#webpage`, url, name: page.title, description: page.description, isPartOf: { "@id": `${SITE}/#website` }, inLanguage: lang, ...(opts.service ? { about: { "@id": `${url}#service` } } : {}) },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: lang === "fa" ? SITE_NAME.fa : SITE_NAME.en, item: url }] },
+  ];
+  if (opts.service) {
+    graph.push({
+      "@type": "Service", "@id": `${url}#service`, name: lang === "fa" ? "بازار مجازی VCA™‎ — تور مجازی فروشگاه" : "VCA™ Virtual Bazaar — walk-in virtual stores",
+      serviceType: lang === "fa" ? "فروشگاه مجازی" : "Virtual store", provider: { "@id": ORG["@id"] }, areaServed: { "@type": "Country", name: "Canada" },
+      offers: { "@type": "Offer", price: "3500", priceCurrency: "CAD", url: `${url}#packages` },
+    });
+  }
+  if (opts.faq?.length) graph.push({ "@type": "FAQPage", mainEntity: opts.faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+  return { "@context": "https://schema.org", "@graph": graph };
 }

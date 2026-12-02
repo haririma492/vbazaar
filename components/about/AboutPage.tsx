@@ -1,4 +1,4 @@
-import TourBazaarLink from "@/components/brand/TourBazaarLink";
+import SiteHeader from "@/components/home/SiteHeader";
 import type { Metadata } from "next";
 import { ORG, PAGES, SITE, SITE_NAME, SHARE_IMAGE, indexable } from "@/lib/seo";
 import "@/content/olgoo-vca/vca.css";
@@ -103,15 +103,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" />
       {lang === "fa" && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }} />
-      <header className="vb-nav">
-        <TourBazaarLink here={t.home} className="vb-sign" />
-        <a href={t.home} className="vb-brand">{lang === "fa" ? `${SITE_NAME.fa} تورنتو` : `${SITE_NAME.en} Toronto`}</a>
-        <nav className="vb-links" aria-label={lang === "fa" ? "منو" : "Menu"}>
-          <a href="/vca/walk">{t.walk}</a>
-          <a href="/demo">{t.demo}</a>
-          <a href={t.otherHref} hrefLang={t.otherLang} lang={t.otherLang} className="vb-lang">{t.other}</a>
-        </nav>
-      </header>
+      <SiteHeader lang={lang} />
       <main>
         <section className="ab-sec ab-hero">
           <div className="hm-wrap">

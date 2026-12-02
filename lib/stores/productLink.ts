@@ -23,7 +23,7 @@ export const shelfTourPath = (slug: string) => `/${slug}?shelf`;
  * them; `isShortWalkPath` never reads them as a store).
  */
 export const RESERVED_SLUGS = new Set([
-  "about", "api", "basket", "chinastore", "demo", "en", "fa", "fonts", "operator", "p", "s", "stores", "tours", "vb", "vca",
+  "about", "api", "basket", "bazaar", "chinastore", "demo", "en", "fa", "fonts", "operator", "p", "s", "stores", "tours", "vb", "vca",
   "vr", "walk", "zoom", "gpu", "media", "models", "new", "areas", "admin", "login", "search", "shop", "help", "contact",
   "privacy", "terms", "sitemap", "robots", "favicon", "icon", "apple-icon", "static", "public", "assets", "_next",
 ]);

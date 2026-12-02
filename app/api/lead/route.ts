@@ -17,7 +17,11 @@ export async function POST(req: NextRequest) {
     const r = await fetch(`${OLGOO}/api/lead`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(ip ? { "X-Forwarded-For": ip } : {}) },
-      body: JSON.stringify({ kind: "launch", email: body.email.slice(0, 254), business: String(body.business || "").slice(0, 200), offer: body.offer }),
+      body: JSON.stringify({
+        kind: "launch", email: body.email.slice(0, 254), business: String(body.business || "").slice(0, 200), offer: body.offer,
+        // The Ready-to-film form (components/home/ReadyToFilm.tsx) also sends a name and a phone number.
+        name: String(body.name || "").slice(0, 120), phone: String(body.phone || "").slice(0, 40),
+      }),
       cache: "no-store",
     });
     const d = await r.json().catch(() => ({}));
