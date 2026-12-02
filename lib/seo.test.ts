@@ -11,7 +11,7 @@ test("indexed pages keep their titles and descriptions within the limits", () =>
   }
 });
 
-test("the home page's FAQPage comes from its visible FAQ, with a CAD offer", () => {
+test("the home page's FAQPage comes from its visible FAQ, with no price in its markup (prices are quoted with each client)", () => {
   const faq = JSON.parse(readFileSync(new URL("../content/olgoo-vca/faq.json", import.meta.url), "utf8"));
   for (const lang of ["fa", "en"] as const) {
     const html = readFileSync(new URL(`../content/olgoo-vca/home.${lang}.html`, import.meta.url), "utf8");
@@ -19,6 +19,6 @@ test("the home page's FAQPage comes from its visible FAQ, with a CAD offer", () 
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
     const g = homeJsonLd(lang, faq[lang])["@graph"] as any[];
     assert.equal(g.find((n) => n["@type"] === "FAQPage").mainEntity.length, faq[lang].length);
-    assert.equal(g.find((n) => n["@type"] === "Service").offers.priceCurrency, "CAD");
+    assert.equal(g.find((n) => n["@type"] === "Service").offers, undefined);
   }
 });

@@ -19,13 +19,13 @@ export const PAGES = {
   home: {
     path: "/",
     title: "بازار مجازی | مغازه و خیابانی که مشتری در آن قدم می‌زند و می‌خرد",
-    description: "بازار مجازی VCA™‎: مغازه، خیابان یا پاساژ شما آنلاین؛ مشتری در آن قدم می‌زند، می‌گردد و می‌خرد، بدون اپ و در هر مرورگر. تور مجازی فروشگاه از ۳٬۵۰۰ دلار کانادا.",
+    description: "بازار مجازی VCA™‎: مغازه، خیابان یا پاساژ شما آنلاین؛ مشتری در آن قدم می‌زند، می‌گردد و می‌خرد، بدون اپ و در هر مرورگر. تور مجازی فروشگاه. قفسه‌ها را ببینید.",
     h1: "بازار مجازی",
   },
   homeEn: {
     path: "/en",
     title: "Virtual Bazaar: Walk-in Stores & Shopping Streets Online | VCA™",
-    description: "Virtual Bazaar by VCA™: your store, street or plaza online, where shoppers walk in, browse and buy in any browser. Virtual stores from $3,500 CAD.",
+    description: "Virtual Bazaar by VCA™: your store, street or plaza online, where shoppers walk in, browse and buy in any browser on a computer or phone, step in and shop.",
     h1: "Virtual Bazaar",
   },
   walk: {
@@ -49,13 +49,13 @@ export const PAGES = {
   about: {
     path: "/about",
     title: "درباره بازار مجازی | تیم الگو در تورنتو و نشانی تجاری مجازی VCA™‎",
-    description: "درباره بازار مجازی: تیم Olgoo در نورث یورک تورنتو، مدیرعامل فرید حریری، و VCA™‎ نشانی تجاری مجازی که در آن آنلاین قدم می‌زنید. از ۳٬۵۰۰ دلار کانادا.",
+    description: "درباره بازار مجازی: تیم Olgoo در نورث یورک تورنتو، مدیرعامل فرید حریری، و VCA™‎ نشانی تجاری مجازی که در آن آنلاین قدم می‌زنید.",
     h1: "درباره بازار مجازی",
   },
   aboutEn: {
     path: "/en/about",
     title: "About Virtual Bazaar: the Toronto Team Behind VCA™ Virtual Stores",
-    description: "About Virtual Bazaar (vbazaar.app): Olgoo’s team in North York, Toronto, CEO Farid Hariri, and VCA™, the Virtual Commercial Address. Stores from $3,500 CAD.",
+    description: "About Virtual Bazaar (vbazaar.app): Olgoo’s team in North York, Toronto, CEO Farid Hariri, and VCA™, the Virtual Commercial Address.",
     h1: "About Virtual Bazaar",
   },
 } as const;
@@ -115,7 +115,6 @@ export function homeJsonLd(lang: "fa" | "en", faq: { q: string; a: string }[]) {
       {
         "@type": "Service", "@id": `${url}#service`, name: lang === "fa" ? "بازار مجازی VCA™‎ — تور مجازی فروشگاه" : "VCA™ Virtual Bazaar — walk-in virtual stores",
         serviceType: lang === "fa" ? "فروشگاه مجازی" : "Virtual store", provider: { "@id": ORG["@id"] }, areaServed: { "@type": "Country", name: "Canada" },
-        offers: { "@type": "Offer", price: "3500", priceCurrency: "CAD", url: `${url}#packages` },
       },
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: lang === "fa" ? SITE_NAME.fa : SITE_NAME.en, item: url }] },
       { "@type": "FAQPage", mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },

@@ -23,7 +23,7 @@ const T = {
     vca: [
       "VCA™‎ (Virtual Commercial Address، نشانی تجاری مجازی) مقصدی در دنیای دیجیتال است که با یک مکان تجاری واقعی، یعنی یک خیابان، پاساژ یا مغازه، یکی است؛ مردم آنلاین به آن می‌رسند، در آن قدم می‌زنند، وارد مغازه‌ها می‌شوند و می‌خرند.",
       "فرقش با تور مجازی این است که تور یک جا را نشان می‌دهد و VCA جاها را به هم وصل می‌کند: مغازه کنار مغازه، روی خیابان واقعی خودش، و هر کالا را می‌شود لمس کرد و به سبد افزود. خرید است، نه فقط تماشا.",
-      "بدون اپ و بدون عینک واقعیت مجازی، در هر مرورگر روی کامپیوتر، تلفن یا تبلت. تور مجازی یک فروشگاه از ۳٬۵۰۰ دلار کانادا.",
+      "بدون اپ و بدون عینک واقعیت مجازی، در هر مرورگر روی کامپیوتر، تلفن یا تبلت. تور مجازی هر فروشگاه با قیمتی که با شما تعیین می‌شود.",
     ],
     facts: ["تأسیس ۲۰۲۲ · نورث یورک، تورنتو", "ثبت اختراع VCA™‎ در CIPO", "علائم تجاری VCA™‎ و Simourgh™‎"],
     walkCta: "در بازار قدم بزنید", joinCta: "مغازه‌تان را بیاورید",
@@ -47,7 +47,7 @@ const T = {
     vca: [
       "VCA™ (Virtual Commercial Address) is a destination in the digital world that corresponds to a real commercial place — a street, mall or store — so people can arrive online, walk through it, step into stores and buy.",
       "A tour shows one place; VCA connects places. Stores sit beside stores on their real streets, and every product can be tapped and added to the basket — it’s shopping, not just a view.",
-      "No app and no VR headset: it runs in any modern browser on a computer, phone or tablet. A walk-in virtual store starts from $3,500 CAD.",
+      "No app and no VR headset: it runs in any modern browser on a computer, phone or tablet. Each walk-in virtual store is quoted with you.",
     ],
     facts: ["Founded 2022 · North York, Toronto", "VCA™ patent filed with CIPO", "VCA™ and Simourgh™ trademarks"],
     walkCta: "Walk the bazaar", joinCta: "Bring your store",
