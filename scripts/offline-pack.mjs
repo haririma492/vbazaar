@@ -143,7 +143,14 @@ async function main() {
   // (`readStore`: slug, name, walk; no password). Without the record the store's page says "not found".
   for (const slug of argStores) {
     const kit = await json(`/api/kit/${slug}`).then((j) => j.kit).catch((e) => { console.log(`  ✗ ${slug}: ${e.message}`); return null; });
-    if (!kit) { missed.push(`stores/${slug}`); continue; }
+    if (!kit) {
+      // No shelf photos yet: the store's own page still opens on its walk (the record needs only slug, name and walk).
+      const walk = Object.keys(walks.walks).find((k) => inStore(k, slug));
+      console.log(`${slug}: no shelf photos yet; its page opens on its walk${walk ? "" : " (none found)"}.`);
+      if (walk) save(`stores/${slug}/store.json`, { slug, name: { en: slug, fa: slug }, passwordHash: "offline", out: { walk } });
+      else missed.push(`stores/${slug}`);
+      continue;
+    }
     console.log(`${slug}: its kit and photos …`);
     const local = await localize(kit, take);
     save(`stores/${slug}/offline-kit.json`, { ok: true, kit: local });
