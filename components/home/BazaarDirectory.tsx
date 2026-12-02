@@ -10,8 +10,8 @@ import { FEATURED_SLUGS } from "@/lib/stores/directoryRules";
 
 type Lang = "fa" | "en";
 const T = {
-  fa: { places: "قدم بزنید", placesSub: "یک مرکز خرید را انتخاب کنید و وارد شوید.", stores: "فروشگاه‌ها", walkIn: "ورود ←", n: (k: number) => `${k.toLocaleString("fa-IR")} فروشگاه`, enter: "ورود ←" },
-  en: { places: "Walk in", placesSub: "Choose a place and step inside.", stores: "Stores", walkIn: "Walk in →", n: (k: number) => `${k} store${k === 1 ? "" : "s"}`, enter: "Enter →" },
+  fa: { places: "قدم بزنید", placesSub: "یک مرکز خرید را انتخاب کنید و وارد شوید.", stores: "فروشگاه‌ها", sample: "فروشگاه های نمونه", walkIn: "ورود ←", n: (k: number) => `${k.toLocaleString("fa-IR")} فروشگاه`, enter: "ورود ←" },
+  en: { places: "Walk in", placesSub: "Choose a place and step inside.", stores: "Stores", sample: "Stores", walkIn: "Walk in →", n: (k: number) => `${k} store${k === 1 ? "" : "s"}`, enter: "Enter →" },
 } as const;
 
 /** The featured stores' names, for the links and tombstones (a store not in the directory yet is named here). */
@@ -41,7 +41,7 @@ export default function BazaarDirectory({ lang, dir }: { lang: Lang; dir: Direct
   return (
     <section className="vb-dir" aria-label={t.stores}>
       {featured.length > 0 && (<>
-        <h2>{t.stores}</h2>
+        <h2>{t.sample}</h2>
         <div className="vb-dir-grid">
           {featured.map(({ slug, store }) => {
             const name = FEATURED_NAMES[slug] ?? { en: slug, fa: slug };
