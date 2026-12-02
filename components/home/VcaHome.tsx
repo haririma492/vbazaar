@@ -41,7 +41,7 @@ export default async function VcaHome({ lang }: { lang: Lang }) {
             sizes="(max-width: 760px) 60vw, 468px" width={1000} height={734} fetchPriority="high"
             alt={lang === "fa" ? "بازار مجازی تورنتو — vbazaar.app" : "Virtual Bazaar of Toronto — vbazaar.app"} />
         </div>
-        <h1 className="vb-home-h1">{page.h1}</h1>
+        <h1 className="vb-sr-only">{page.h1}</h1>
         <SampleStores lang={lang} dir={directory} />
         <Terms lang={lang} />
         <ReadyToFilm lang={lang} />
