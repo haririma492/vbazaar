@@ -274,3 +274,13 @@ select.sk-field { color-scheme: dark; }
 /* Kit photos (shelves, sections, products) are not to be saved: no long-press menu on a phone, no dragging out
    (owner, 2026-11-15; `components/kit/noSave.ts`). */
 img[data-nosave] { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
+
+/* The Return key on every tour (components/common/ReturnKey.tsx): above the tours' own layers, out of the way of their
+   controls: bottom left, clear of the store logo and the bazaar sign at the top. */
+.vb-return {
+  position: fixed; bottom: 12px; left: 12px; z-index: 2147483000;
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(13, 31, 60, 0.92); color: #f3d98a; border: 1px solid rgba(212, 168, 67, 0.7);
+  font: 600 14px/1 system-ui, sans-serif; text-decoration: none; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.vb-return:hover { background: rgba(212, 168, 67, 0.2); color: #fff; }
