@@ -124,13 +124,15 @@ async function main() {
     if (keys.has(key)) continue;
     keys.add(key);
     const walk = walks.walks[key];
-    for (const d of walk?.doors ?? []) if (d.to) todo.push(d.to);
+    // With --store, a door or aisle that leads OUT of the named stores is not followed.
+    const wanted = (k) => !(argStores.length && !withDemo) || argStores.some((slug) => inStore(k, slug));
+    for (const d of walk?.doors ?? []) if (d.to && wanted(d.to)) todo.push(d.to);
     if (key.startsWith("scenes/")) {
       const store = storeOf(key);
       if (!stores.has(store)) {
         stores.add(store);
         const { aisles } = await json(`/api/splats/store?store=${encodeURIComponent(store)}`).catch(() => ({ aisles: [] }));
-        for (const a of aisles ?? []) todo.push(a.key);
+        for (const a of aisles ?? []) if (wanted(a.key)) todo.push(a.key);
       }
     }
   }
