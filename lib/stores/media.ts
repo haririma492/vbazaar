@@ -44,10 +44,15 @@ export function run(bin: string, args: string[], opts: { input?: Uint8Array; onL
 export type Probe = { width: number; height: number; seconds: number; codec: string; fps: number };
 
 export async function probe(path: string): Promise<Probe> {
-  const out = JSON.parse((await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,codec_name,avg_frame_rate:format=duration", "-of", "json", path])).toString());
+  const out = JSON.parse((await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,codec_name,avg_frame_rate:stream_side_data=rotation:stream_tags=rotate:format=duration", "-of", "json", path])).toString());
   const s = out.streams?.[0] ?? {};
   const [a, b] = String(s.avg_frame_rate ?? "0/1").split("/").map(Number);
-  return { width: Number(s.width) || 0, height: Number(s.height) || 0, seconds: Number(out.format?.duration) || 0, codec: String(s.codec_name ?? ""), fps: b ? a / b : 0 };
+  // A phone's portrait video is stored sideways with a rotation tag (ffprobe's width and height ignore it): the
+  // picture is shown turned a quarter, so its width and height are swapped here, as a viewer sees them.
+  const turn = Math.abs(Number(s.side_data_list?.find((d: { rotation?: number }) => d.rotation !== undefined)?.rotation ?? s.tags?.rotate ?? 0)) % 360;
+  const quarter = turn === 90 || turn === 270;
+  const w = Number(s.width) || 0, h = Number(s.height) || 0;
+  return { width: quarter ? h : w, height: quarter ? w : h, seconds: Number(out.format?.duration) || 0, codec: String(s.codec_name ?? ""), fps: b ? a / b : 0 };
 }
 
 
