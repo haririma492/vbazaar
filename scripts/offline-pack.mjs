@@ -42,6 +42,8 @@ const argStores = (() => {
   const v = i > 0 ? process.argv[i + 1] : process.env.STORES;
   return (v || "").split(",").map((x) => x.trim()).filter(Boolean);
 })();
+/** With --store, only those stores are packed (the demo's start walk is left out) unless --with-demo is given. */
+const withDemo = process.argv.includes("--with-demo");
 const inStore = (key, slug) =>
   key.startsWith(`scenes/store-${slug}/`) || key.startsWith(`scenes/${slug}/`) || key.startsWith(`scenes/${slug}-`);
 
@@ -108,7 +110,7 @@ async function main() {
 
   // What /demo can reach: its walks, every door's shop, a store's other aisles.
   const stores = new Set();
-  const todo = [startOf(walks), ...DEMO_WALKS].filter(Boolean);
+  const todo = (argStores.length && !withDemo) ? [] : [startOf(walks), ...DEMO_WALKS].filter(Boolean);
   for (const slug of argStores) {
     const found = Object.keys(walks.walks).filter((k) => inStore(k, slug));
     if (!found.length) console.log(`⚠️ No walk for store "${slug}" in olgoo.com's walks file (check the slug).`);
