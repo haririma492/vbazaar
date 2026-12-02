@@ -9,13 +9,13 @@ const T = {
   fa: {
     menu: "منو", visit: "بازدید", info: "اطلاعات", other: "English", otherLang: "en",
     home: PAGES.home.path, bazaar: PAGES.bazaar.path, aboutHref: "/about", termsHref: "/#terms",
-    samples: "فروشگاه های نمونه", bazaarLink: "بازار مجازی", walk: "قدم بزنید", bazaar3d: "بازار سه‌بعدی", demo: "دمو",
+    samples: "فروشگاه های نمونه", bazaarLink: "بازار مجازی", walk: "قدم بزنید", bazaar3d: "بازار سه‌بعدی",
     terms: "شرایط خدمات", about: "درباره ما", brand: `${SITE_NAME.fa} تورنتو`, otherHref: PAGES.homeEn.path,
   },
   en: {
     menu: "Menu", visit: "Visit", info: "Information", other: "فارسی", otherLang: "fa",
     home: PAGES.homeEn.path, bazaar: PAGES.bazaarEn.path, aboutHref: "/en/about", termsHref: "/en#terms",
-    samples: "Sample stores", bazaarLink: "Virtual Bazaar", walk: "Walk it", bazaar3d: "3D bazaar", demo: "Demo",
+    samples: "Sample stores", bazaarLink: "Virtual Bazaar", walk: "Walk it", bazaar3d: "3D bazaar",
     terms: "Terms of Service", about: "About us", brand: `${SITE_NAME.en} Toronto`, otherHref: PAGES.home.path,
   },
 } as const;
@@ -36,7 +36,6 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
         <a href={t.bazaar}>{t.bazaarLink}</a>
         <a href="/vca/walk">{t.walk}</a>
         <a href="/vca">{t.bazaar3d}</a>
-        <a href="/demo">{t.demo}</a>
         <span className="vb-menu-sep" aria-hidden />
         <a href={t.termsHref}>{t.terms}</a>
         <a href={t.aboutHref}>{t.about}</a>
