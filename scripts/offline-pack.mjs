@@ -21,7 +21,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 const SITE = (process.env.SITE || "https://olgoo.com").replace(/\/+$/, "");
-const OUT = resolve(process.argv[2] || "offline");
+const OUT = resolve(process.argv.slice(2).find((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--store") || "offline");
 /** The stores on /demo's keys besides the start walk (app/demo/DemoScreen.tsx). */
 const DEMO_WALKS = [
   "scenes/chinastoreyoutube/Billstra-119-Hamburg-20539-Qm7OVO4braI-.mp4",
@@ -29,6 +29,49 @@ const DEMO_WALKS = [
 ];
 const RAD_KEY = "scenes/demo/world-on-yonge-lod.rad";
 const INTRO_KEY = "scenes/demo/vca-intro.mp4";
+
+/**
+ * Extra stores to take WHOLE, not only what /demo's doors lead to:
+ *   npm run offline:pack -- --store helogolab,nuttime,uranus-bakery
+ * (or STORES=helogolab,...). A slug takes every walk whose scene is under
+ * scenes/store-<slug>/ or scenes/<slug>… (the two naming schemes), then each
+ * walk's doors and aisles as usual, and its product list.
+ */
+const argStores = (() => {
+  const i = process.argv.indexOf("--store");
+  const v = i > 0 ? process.argv[i + 1] : process.env.STORES;
+  return (v || "").split(",").map((x) => x.trim()).filter(Boolean);
+})();
+/** With --store, only those stores are packed (the demo's start walk is left out) unless --with-demo is given. */
+const withDemo = process.argv.includes("--with-demo");
+const inStore = (key, slug) =>
+  key.startsWith(`scenes/store-${slug}/`) || key.startsWith(`scenes/${slug}/`) || key.startsWith(`scenes/${slug}-`);
+
+/** The R2 hosts a kit's links point at (signed private ones and the public `r2.dev` ones). */
+const R2_HOST = /\.r2\.cloudflarestorage\.com$|\.r2\.dev$/;
+
+/** Every R2 link in a kit is taken into the folder and pointed at `/api/offline/<key>`. */
+async function localize(value, take) {
+  if (typeof value === "string") {
+    if (!/^https:\/\//.test(value)) return value;
+    const u = new URL(value);
+    if (!R2_HOST.test(u.hostname)) return value;
+    const key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));
+    await take(key, value);
+    return `/api/offline/${key.split("/").map(encodeURIComponent).join("/")}`;
+  }
+  if (Array.isArray(value)) {
+    const out = [];
+    for (const v of value) out.push(await localize(v, take));
+    return out;
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = await localize(v, take);
+    return out;
+  }
+  return value;
+}
 
 const mb = (n) => `${(n / 1048576).toFixed(0)} MB`;
 const fileOf = (key) => join(OUT, ...key.split("/"));
@@ -91,22 +134,56 @@ async function main() {
   const { walks } = await json("/api/splats/walks");
   save("scenes/walks.json", walks);
 
+  // One file that cannot be had is said and skipped; the rest still come.
+  const missed = [];
+  const take = (key, url) => download(key, url).catch((e) => { missed.push(key); console.log(`\n  ✗ ${e.message}`); });
+
+  const kitWalks = [];
+  // Each named store's kit (its photos, taken into the folder) and its record, as the store page reads it
+  // (`readStore`: slug, name, walk; no password). Without the record the store's page says "not found".
+  for (const slug of argStores) {
+    const kit = await json(`/api/kit/${slug}`).then((j) => j.kit).catch((e) => { console.log(`  ✗ ${slug}: ${e.message}`); return null; });
+    if (!kit) {
+      // No shelf photos yet: the store's own page still opens on its walk (the record needs only slug, name and walk).
+      const walk = Object.keys(walks.walks).find((k) => inStore(k, slug));
+      console.log(`${slug}: no shelf photos yet; its page opens on its walk${walk ? "" : " (none found)"}.`);
+      if (walk) save(`stores/${slug}/store.json`, { slug, name: { en: slug, fa: slug }, passwordHash: "offline", out: { walk } });
+      else missed.push(`stores/${slug}`);
+      continue;
+    }
+    console.log(`${slug}: its kit and photos …`);
+    const local = await localize(kit, take);
+    save(`stores/${slug}/offline-kit.json`, { ok: true, kit: local });
+    save(`stores/${slug}/store.json`, { slug, name: kit.title, passwordHash: "offline", out: { walk: kit.walk } });
+    if (kit.walk) kitWalks.push(kit.walk);
+  }
+
   // What /demo can reach: its walks, every door's shop, a store's other aisles.
-  const todo = [startOf(walks), ...DEMO_WALKS].filter(Boolean);
-  const keys = new Set();
   const stores = new Set();
+  const todo = (argStores.length && !withDemo) ? [] : [startOf(walks), ...DEMO_WALKS].filter(Boolean);
+  todo.push(...kitWalks);
+  for (const slug of argStores) {
+    const found = Object.keys(walks.walks).filter((k) => inStore(k, slug));
+    if (!found.length) console.log(`⚠️ No walk for store "${slug}" in olgoo.com's walks file (check the slug).`);
+    else console.log(`Store ${slug}: ${found.length} walk file(s).`);
+    todo.push(...found);
+    stores.add(slug);
+  }
+  const keys = new Set();
   while (todo.length) {
     const key = todo.pop();
     if (keys.has(key)) continue;
     keys.add(key);
     const walk = walks.walks[key];
-    for (const d of walk?.doors ?? []) if (d.to) todo.push(d.to);
+    // With --store, a door or aisle that leads OUT of the named stores is not followed.
+    const wanted = (k) => !(argStores.length && !withDemo) || argStores.some((slug) => inStore(k, slug));
+    for (const d of walk?.doors ?? []) if (d.to && wanted(d.to)) todo.push(d.to);
     if (key.startsWith("scenes/")) {
       const store = storeOf(key);
       if (!stores.has(store)) {
         stores.add(store);
         const { aisles } = await json(`/api/splats/store?store=${encodeURIComponent(store)}`).catch(() => ({ aisles: [] }));
-        for (const a of aisles ?? []) todo.push(a.key);
+        for (const a of aisles ?? []) if (wanted(a.key)) todo.push(a.key);
       }
     }
   }
@@ -114,11 +191,9 @@ async function main() {
   for (const store of stores) {
     const { catalogue } = await json(`/api/splats/catalogue?store=${encodeURIComponent(store)}`).catch(() => ({ catalogue: null }));
     if (catalogue) save(`scenes/catalogues/${store}.json`, catalogue);
+    else if (argStores.includes(store)) console.log(`  (no product list for ${store} on olgoo.com)`);
   }
 
-  // One file that cannot be had is said and skipped; the rest still come.
-  const missed = [];
-  const take = (key, url) => download(key, url).catch((e) => { missed.push(key); console.log(`\n  ✗ ${e.message}`); });
   for (const key of keys) {
     const walk = walks.walks[key];
     const rev = walk?.rev ? `?r=${walk.rev}` : "";
