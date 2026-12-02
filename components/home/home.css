@@ -100,3 +100,8 @@
 .vb-ready-form button:disabled { opacity: 0.6; cursor: default; }
 .vb-ready-ok { color: var(--gold-light); margin: 0; }
 .vb-ready-err { color: #ff9b9b; margin: 0; }
+
+/* The featured stores' tombstones (components/home/BazaarDirectory.tsx, owner, 2026-12-02). */
+.vb-dir-tomb { text-align: center; align-items: center; }
+.vb-dir-tomb .vb-dir-door-none { font-size: 56px; font-weight: 700; color: #f3d98a; }
+.vb-dir-tomb .vb-dir-name { font-size: 18px; font-weight: 700; }

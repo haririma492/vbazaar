@@ -5,9 +5,17 @@ import type { Directory, DirStore } from "@/lib/stores/directory";
 import { FEATURED_SLUGS } from "@/lib/stores/directoryRules";
 
 type Lang = "fa" | "en";
+
+/** The featured stores' names, for their links and tombstones (a store not in the directory yet is named here). */
+const FEATURED_NAMES: Record<string, { en: string; fa: string }> = {
+  helogolab: { en: "Helo Golub", fa: "شیرینی هل و گلاب" },
+  "oranous-bakery": { en: "Oranous Bakery", fa: "شیرینی اورانوس" },
+  nuttime: { en: "Nut Time", fa: "نات تایم" },
+};
+
 const T = {
-  fa: { samples: "فروشگاه های نمونه", none: "به‌زودی فروشگاه‌های نمونه بیشتری اضافه می‌شود.", places: "قدم بزنید", placesSub: "یک مرکز خرید را انتخاب کنید و وارد شوید.", stores: "فروشگاه‌ها", walkIn: "ورود ←", n: (k: number) => `${k.toLocaleString("fa-IR")} فروشگاه` },
-  en: { samples: "Sample stores", none: "More sample stores are coming soon.", places: "Walk in", placesSub: "Choose a place and step inside.", stores: "Stores", walkIn: "Walk in →", n: (k: number) => `${k} store${k === 1 ? "" : "s"}` },
+  fa: { samples: "فروشگاه های نمونه", places: "قدم بزنید", placesSub: "یک مرکز خرید را انتخاب کنید و وارد شوید.", stores: "فروشگاه‌ها", walkIn: "ورود ←", enter: "ورود ←", pastry: "شیرینی", n: (k: number) => `${k.toLocaleString("fa-IR")} فروشگاه` },
+  en: { samples: "Sample stores", places: "Walk in", placesSub: "Choose a place and step inside.", stores: "Stores", walkIn: "Walk in →", enter: "Enter →", pastry: "Pastry", n: (k: number) => `${k} store${k === 1 ? "" : "s"}` },
 } as const;
 
 const nameIn = (lang: Lang, n: { en: string; fa: string }) => (lang === "fa" ? n.fa || n.en : n.en || n.fa);
@@ -16,7 +24,7 @@ function StoreCards({ lang, list, placeName }: { lang: Lang; list: DirStore[]; p
   return (
     <div className="vb-dir-grid">
       {list.map((s) => (
-        <a key={s.slug} href={`/s/${s.slug}`} className="vb-dir-card vb-dir-store">
+        <a key={s.slug} href={`/${s.slug}`} className="vb-dir-card vb-dir-store">
           {s.doorImage
             // eslint-disable-next-line @next/next/no-img-element -- the store's own door photo
             ? <img src={s.doorImage} alt="" loading="lazy" className="vb-dir-door" />
@@ -34,14 +42,29 @@ function placeName(dir: Directory, lang: Lang, id?: string) {
   return p ? nameIn(lang, p.name) : "";
 }
 
-/** The main page's sample stores, in FEATURED_SLUGS' order. */
+/** The main page's sample stores, in FEATURED_SLUGS' order: a link and a tombstone each, even before the store is listed. */
 export function SampleStores({ lang, dir }: { lang: Lang; dir: Directory }) {
   const t = T[lang];
-  const samples = FEATURED_SLUGS.map((slug) => dir.stores.find((x) => x.slug === slug)).filter((x): x is DirStore => Boolean(x));
   return (
     <section className="vb-dir vb-samples" aria-labelledby="vb-samples-h">
       <h2 id="vb-samples-h">{t.samples}</h2>
-      {samples.length ? <StoreCards lang={lang} list={samples} placeName={(id) => placeName(dir, lang, id)} /> : <p className="vb-dir-sub">{t.none}</p>}
+      <div className="vb-dir-grid">
+        {FEATURED_SLUGS.map((slug) => {
+          const store = dir.stores.find((x) => x.slug === slug);
+          const name = FEATURED_NAMES[slug] ?? { en: slug, fa: slug };
+          return (
+            <a key={slug} href={`/${slug}`} className="vb-dir-card vb-dir-store vb-dir-tomb">
+              {store?.doorImage
+                // eslint-disable-next-line @next/next/no-img-element -- the store's own door photo
+                ? <img src={store.doorImage} alt="" loading="lazy" className="vb-dir-door" />
+                : <span className="vb-dir-door vb-dir-door-none" aria-hidden>🚪</span>}
+              <span className="vb-dir-name">{nameIn(lang, name)}</span>
+              <span className="vb-dir-meta">{store ? [store.category, placeName(dir, lang, store.place)].filter(Boolean).join(" · ") : t.pastry}</span>
+              <span className="vb-dir-go">{t.enter}</span>
+            </a>
+          );
+        })}
+      </div>
     </section>
   );
 }

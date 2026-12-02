@@ -48,7 +48,7 @@ export default async function VcaHome({ lang }: { lang: Lang }) {
       </main>
       <footer className="vb-foot">
         <p><a href={lang === "fa" ? PAGES.bazaar.path : PAGES.bazaarEn.path}>{lang === "fa" ? "بازار مجازی" : "Virtual Bazaar"}</a> · <a href={lang === "fa" ? "/about" : "/en/about"}>{lang === "fa" ? "درباره ما" : "About us"}</a> · <a href={lang === "fa" ? "https://olgoo.com/fa/contact" : "https://olgoo.com/contact"}>{lang === "fa" ? "تماس" : "Contact"}</a></p>
-        <p dir="ltr">Olgoo · 238 Doris Ave, North York, ON M2N 6W1 · <a href="tel:+14168001418">+1-416-800-1418</a> · <a href="mailto:admin@olgoo.com">admin@olgoo.com</a></p>
+        <p dir="ltr">Olgoo · <a href="tel:+14168001418">+1-416-800-1418</a> · <a href="mailto:admin@olgoo.com">admin@olgoo.com</a></p>
         <p>{lang === "fa" ? `VCA™ علامت تجاری Olgoo Enterprise Services Inc. است.` : "VCA™ is a trademark of Olgoo Enterprise Services Inc."}</p>
       </footer>
     </div>

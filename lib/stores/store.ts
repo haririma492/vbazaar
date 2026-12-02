@@ -200,7 +200,7 @@ export const INTAKE_QUESTIONS: Array<{ field: keyof Intake; say: Bi; optional?: 
   { field: "contact", say: { fa: "نام فرد تماس؟", en: "The contact person's name?" } },
   { field: "phone", say: { fa: "شماره تلفن؟", en: "Phone number?" }, hint: "+1 416 …" },
   { field: "email", say: { fa: "ایمیل؟", en: "Email?" }, optional: true },
-  { field: "address", say: { fa: "نشانی واقعی فروشگاه؟", en: "The store's real address?" }, hint: "238 Doris Ave, North York, ON" },
+  { field: "address", say: { fa: "نشانی واقعی فروشگاه؟", en: "The store's real address?" } },
   { field: "hours", say: { fa: "ساعت کار؟", en: "Opening hours?" }, optional: true, hint: "Mon–Sat 9–9, Sun 10–6" },
   { field: "website", say: { fa: "وبسایت یا اینستاگرام؟", en: "Website or Instagram?" }, optional: true, hint: "https://…" },
   { field: "password", say: { fa: "رمز فروشگاه؟ (صاحب فروشگاه با آن وارد می‌شود)", en: "The store's password? (the owner signs in with it)" } },
