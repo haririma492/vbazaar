@@ -21,7 +21,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 const SITE = (process.env.SITE || "https://olgoo.com").replace(/\/+$/, "");
-const OUT = resolve(process.argv[2] || "offline");
+const OUT = resolve(process.argv.slice(2).find((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--store") || "offline");
 /** The stores on /demo's keys besides the start walk (app/demo/DemoScreen.tsx). */
 const DEMO_WALKS = [
   "scenes/chinastoreyoutube/Billstra-119-Hamburg-20539-Qm7OVO4braI-.mp4",
@@ -29,6 +29,21 @@ const DEMO_WALKS = [
 ];
 const RAD_KEY = "scenes/demo/world-on-yonge-lod.rad";
 const INTRO_KEY = "scenes/demo/vca-intro.mp4";
+
+/**
+ * Extra stores to take WHOLE, not only what /demo's doors lead to:
+ *   npm run offline:pack -- --store helogolab,nuttime,uranus-bakery
+ * (or STORES=helogolab,...). A slug takes every walk whose scene is under
+ * scenes/store-<slug>/ or scenes/<slug>… (the two naming schemes), then each
+ * walk's doors and aisles as usual, and its product list.
+ */
+const argStores = (() => {
+  const i = process.argv.indexOf("--store");
+  const v = i > 0 ? process.argv[i + 1] : process.env.STORES;
+  return (v || "").split(",").map((x) => x.trim()).filter(Boolean);
+})();
+const inStore = (key, slug) =>
+  key.startsWith(`scenes/store-${slug}/`) || key.startsWith(`scenes/${slug}/`) || key.startsWith(`scenes/${slug}-`);
 
 const mb = (n) => `${(n / 1048576).toFixed(0)} MB`;
 const fileOf = (key) => join(OUT, ...key.split("/"));
@@ -92,9 +107,16 @@ async function main() {
   save("scenes/walks.json", walks);
 
   // What /demo can reach: its walks, every door's shop, a store's other aisles.
-  const todo = [startOf(walks), ...DEMO_WALKS].filter(Boolean);
-  const keys = new Set();
   const stores = new Set();
+  const todo = [startOf(walks), ...DEMO_WALKS].filter(Boolean);
+  for (const slug of argStores) {
+    const found = Object.keys(walks.walks).filter((k) => inStore(k, slug));
+    if (!found.length) console.log(`⚠️ No walk for store "${slug}" in olgoo.com's walks file (check the slug).`);
+    else console.log(`Store ${slug}: ${found.length} walk file(s).`);
+    todo.push(...found);
+    stores.add(slug);
+  }
+  const keys = new Set();
   while (todo.length) {
     const key = todo.pop();
     if (keys.has(key)) continue;
@@ -114,6 +136,7 @@ async function main() {
   for (const store of stores) {
     const { catalogue } = await json(`/api/splats/catalogue?store=${encodeURIComponent(store)}`).catch(() => ({ catalogue: null }));
     if (catalogue) save(`scenes/catalogues/${store}.json`, catalogue);
+    else if (argStores.includes(store)) console.log(`  (no product list for ${store} on olgoo.com)`);
   }
 
   // One file that cannot be had is said and skipped; the rest still come.
