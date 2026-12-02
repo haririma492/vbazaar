@@ -23,27 +23,24 @@ const T = {
 export default function SiteHeader({ lang }: { lang: Lang }) {
   const t = T[lang];
   return (
-    <header className="vb-nav">
-      {/* The bazaar's sign, at the left end of the header in both languages (owner, 2026-11-10). */}
-      <TourBazaarLink here={t.home} className="vb-sign" />
-      <a href={t.home} className="vb-brand">{t.brand}</a>
-      <div className="vb-nav-end">
+    <>
+      <header className="vb-nav">
+        {/* The bazaar's sign, at the left end of the header in both languages (owner, 2026-11-10). */}
+        <TourBazaarLink here={t.home} className="vb-sign" />
+        <a href={t.home} className="vb-brand">{t.brand}</a>
         <a href={t.otherHref} hrefLang={t.otherLang} lang={t.otherLang} className="vb-lang">{t.other}</a>
-        <details className="vb-menu">
-          <summary>{t.menu}</summary>
-          <nav className="vb-menu-panel" aria-label={t.menu}>
-            <p className="vb-menu-group">{t.visit}</p>
-            <a href={t.home}>{t.samples}</a>
-            <a href={t.bazaar}>{t.bazaarLink}</a>
-            <a href="/vca/walk">{t.walk}</a>
-            <a href="/vca">{t.bazaar3d}</a>
-            <a href="/demo">{t.demo}</a>
-            <p className="vb-menu-group">{t.info}</p>
-            <a href={t.termsHref}>{t.terms}</a>
-            <a href={t.aboutHref}>{t.about}</a>
-          </nav>
-        </details>
-      </div>
-    </header>
+      </header>
+      {/* The menu itself: the pages in one row under the header, no button to open it. On a phone the row scrolls sideways. */}
+      <nav className="vb-menu-bar" aria-label={t.menu}>
+        <a href={t.home}>{t.samples}</a>
+        <a href={t.bazaar}>{t.bazaarLink}</a>
+        <a href="/vca/walk">{t.walk}</a>
+        <a href="/vca">{t.bazaar3d}</a>
+        <a href="/demo">{t.demo}</a>
+        <span className="vb-menu-sep" aria-hidden />
+        <a href={t.termsHref}>{t.terms}</a>
+        <a href={t.aboutHref}>{t.about}</a>
+      </nav>
+    </>
   );
 }

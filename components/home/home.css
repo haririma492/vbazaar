@@ -8,7 +8,7 @@
 }
 .vb-brand { font-family: "Cormorant Garamond", serif; font-size: 22px; font-weight: 700; color: #fff; white-space: nowrap; }
 .ovca[lang=fa] .vb-brand { font-size: 19px; font-weight: 700; }
-.vb-nav-end { display: flex; gap: 14px; align-items: center; margin-inline-start: auto; }
+.vb-lang { margin-inline-start: auto; }
 /* The bazaar's sign (components/brand/TourBazaarLink.tsx): at the left end of the header in both languages. */
 .ovca[dir=rtl] .vb-nav .vb-sign { order: 3; }
 /* The page's own reset takes the badge's padding away, so it is said again here. */
@@ -16,18 +16,13 @@
 /* The arch alone, larger, no address under it (owner, 2026-11-11: "remove vbazaar.app and make the arch larger"). */
 .ovca .vb-nav .vb-sign > span:last-child { display: none; }
 .ovca .vb-nav .vb-sign svg { width: 66px; height: 45px; display: block; }
-.vb-nav-end .vb-lang { border: 1px solid rgba(212, 168, 67, 0.45); border-radius: 4px; padding: 5px 10px; color: var(--gold-light); font-size: 13px; white-space: nowrap; }
+.vb-lang { border: 1px solid rgba(212, 168, 67, 0.45); border-radius: 4px; padding: 5px 10px; color: var(--gold-light); font-size: 13px; white-space: nowrap; }
 
-/* The menu (components/home/SiteHeader.tsx): a list that opens from its button, on every screen. */
-.vb-menu { position: relative; }
-.vb-menu > summary { list-style: none; cursor: pointer; border: 1px solid rgba(212, 168, 67, 0.45); border-radius: 4px; padding: 5px 12px; color: #fff; font-size: 13px; white-space: nowrap; }
-.vb-menu > summary::-webkit-details-marker { display: none; }
-.vb-menu[open] > summary { border-color: var(--gold-light); background: rgba(212, 168, 67, 0.12); }
-.vb-menu-panel { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 300; min-width: 230px; display: grid; gap: 2px; padding: 10px; border: 1px solid rgba(212, 168, 67, 0.35); border-radius: 12px; background: #0d1f3c; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
-.vb-menu-panel a { color: rgba(255, 255, 255, 0.88); font-size: 15px; padding: 8px 10px; border-radius: 8px; white-space: nowrap; }
-.vb-menu-panel a:hover { background: rgba(212, 168, 67, 0.12); color: #fff; }
-.vb-menu-group { margin: 6px 10px 2px; font-size: 11px; letter-spacing: 0.12em; color: var(--gold-light); opacity: 0.85; }
-.vb-menu-group:first-child { margin-top: 0; }
+/* The menu (components/home/SiteHeader.tsx): the pages in one row under the header, no button. */
+.vb-menu-bar { position: sticky; top: 64px; z-index: 199; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 4px; padding: 8px 5%; background: rgba(13, 31, 60, 0.96); border-bottom: 1px solid rgba(212, 168, 67, 0.18); }
+.vb-menu-bar a { color: rgba(255, 255, 255, 0.82); font-size: 14px; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+.vb-menu-bar a:hover { background: rgba(212, 168, 67, 0.14); color: #fff; }
+.vb-menu-sep { width: 1px; height: 18px; background: rgba(212, 168, 67, 0.35); margin: 0 6px; }
 .vb-h1-term { display: block; font-size: 0.42em; letter-spacing: 0.12em; color: var(--gold-light); margin-bottom: 0.5em; font-weight: 600; }
 .ovca[lang=fa] .vb-h1-term { letter-spacing: 0; }
 .vb-foot { padding: 36px 5% 44px; text-align: center; font-size: 13px; color: rgba(255, 255, 255, 0.55); border-top: 1px solid rgba(212, 168, 67, 0.18); display: grid; gap: 8px; }
@@ -41,10 +36,11 @@
      and on a narrower phone the name gives way, never the keys. */
   .ovca .vb-brand { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .ovca[lang=fa] .vb-brand { font-size: 16px; }
-  .vb-nav-end { gap: 8px; flex-shrink: 0; }
-  .vb-nav-end .vb-lang { padding: 5px 8px; font-size: 12px; }
-  .vb-menu > summary { font-size: 12px; padding: 5px 9px; }
-  .vb-menu-panel { min-width: 200px; }
+  .vb-menu-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 6px 16px; top: 64px; }
+  .vb-menu-bar::-webkit-scrollbar { display: none; }
+  .vb-menu-bar a { font-size: 12.5px; padding: 5px 9px; }
+  .vb-menu-sep { flex-shrink: 0; }
+  .vb-lang { padding: 5px 8px; font-size: 12px; }
 }
 .vs-docs-note { text-align: center; margin-top: 18px; font-size: 14px; }
 .vs-docs-note a { color: var(--gold-light); border-bottom: 1px solid rgba(212, 168, 67, 0.45); }
