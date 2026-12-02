@@ -34,6 +34,7 @@ import { NextRequest } from "next/server";
 import { MAX_WALK_AUDIO_BYTES, isWalkAudioKey, isWalkAudioType, walkAudioKey } from "@/lib/splats/keys";
 import { presignDownload, presignGet, r2Config, readCatalogue, readMastersText, readWalks, signImageHeaders, signImagePutUrl, writeCatalogue, writeMastersBytes, writeWalks } from "@/lib/splats/r2";
 import { UNITS, formatCents, readPrice, type Unit } from "@/lib/splats/catalogue";
+import type { Projection } from "@/lib/splats/projection";
 import { MAX_RADIOS, MAX_TRACKS, musicOf, radiosOf, setProjection, setRadio, setRadios, setTrack } from "@/lib/splats/walks";
 import { radioSourceOf, sourceInCatalogue } from "@/lib/radio";
 import { e164 } from "@/lib/stores/textRules";
@@ -603,10 +604,11 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
 
   if (body.action === "walkProjection") {
     if (!s.out.walk) return fail(409, "The store's walk is not made yet.");
-    const projection = body.projection;
-    if (projection !== null && projection !== "equirect" && projection !== "eac" && projection !== "flat") {
+    const raw = body.projection;
+    if (raw !== null && raw !== "equirect" && raw !== "eac" && raw !== "flat") {
       return fail(400, "Choose auto detect, 360° video, 360° EAC, or flat video.");
     }
+    const projection = raw as Projection | null;
     const walks = await readWalks();
     const walk = walks.walks[s.out.walk];
     if (!walk) return fail(409, "The store's walk settings are not ready yet.");
