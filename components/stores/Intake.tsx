@@ -22,8 +22,8 @@ import { Bi, Card, FIELD, FilePick, KEY, QUIET, Said } from "./ui";
 const EMPTY: Answers = { nameEn: "", nameFa: "", category: "", contact: "", phone: "", email: "", address: "", hours: "", website: "", password: "" };
 
 export const UPLOAD_CARDS = [
-  { kind: "video", fa: "ویدیوی فروشگاه: ۳۶۰ درجه (Insta360) یا معمولی", en: "The store's video: a 360° walk (Insta360), or a flat video", accept: ".mp4,video/mp4",
-    hint: "Start filming outside, at the store's real door, then walk in slowly. An .mp4 from the camera, 4K or larger, H.264 or H.265, up to 60 fps (we make the copies at 30 fps). 360°: a 2:1 picture (3840×1920 or larger). Flat (an ordinary camera, not 360°): an .mp4 of any shape; film the shelves facing them. We tell the two apart by the picture's shape (2:1 is 360°). It need not play on your computer; we make the copies browsers play.", skip: false },
+  { kind: "video", fa: "ویدیوی فروشگاه (دوربین معمولی، ‎.mp4)", en: "The store's video: a flat video from the camera (.mp4)", accept: ".mp4,video/mp4",
+    hint: "Start filming outside, at the store's real door, then walk in slowly. An .mp4 from the camera, flat (not 360°), 4K or larger, H.264 or H.265, up to 60 fps (we make the copies at 30 fps). Film the shelves facing the camera. We tell the two apart by the picture's shape (2:1 is 360°). It need not play on your computer; we make the copies browsers play.", skip: false },
   { kind: "sheet", fa: "فهرست محصولات (اکسل)", en: "The product workbook (.xlsx)", accept: ".xlsx",
     hint: "Product number, title_en, title_fa, unit, unit price — photos may be in it (placed on a product's row, or on a second sheet of product number → photo).", skip: false },
   { kind: "photo", fa: "عکس محصولات (اختیاری)", en: "Product photos (optional)", accept: "image/jpeg,image/png,image/webp", multiple: true,
