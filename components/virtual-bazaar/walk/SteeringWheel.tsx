@@ -27,13 +27,15 @@ const FULL_TURN = 0.7;
 /** How quickly the wheel settles where it is going (s). */
 const SETTLE_S = 0.18;
 
-export default function SteeringWheel({ onMove, onZoom, follow, className = "" }: {
+export default function SteeringWheel({ onMove, onZoom, follow, zoomOnly = false, className = "" }: {
   /** The middle held: −1 zoom in (top), 1 zoom out (bottom), 0 let go. */
   onZoom?: (z: number) => void;
   /** x: steering, −1 (full left) … 1 (full right); y: −1 walk on, 1 walk back, 0 stand. */
   onMove: (x: number, y: number) => void;
   /** The photographer's turn now, in radians per second (+ right). */
   follow?: () => number;
+  /** A flat video: nothing to steer, so only the zoom pad shows (the middle, ▲ in / ▼ out). */
+  zoomOnly?: boolean;
   className?: string;
 }) {
   const wheel = useRef<SVGGElement>(null);
@@ -119,6 +121,35 @@ export default function SteeringWheel({ onMove, onZoom, follow, className = "" }
     s.pedals.delete(e.pointerId);
     send();
   };
+
+  if (zoomOnly) {
+    // The middle of the wheel alone (owner, 2026-12-02: "with flat video upload we no longer need the wheel, we only need
+    // the center of the wheel for zoom"): hold the top to zoom in, the bottom to zoom out.
+    const zoomDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const r = e.currentTarget.getBoundingClientRect();
+      st.current.pedals.set(e.pointerId, e.clientY < r.top + r.height / 2 ? -1 : 1);
+      send();
+    };
+    const zoomUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      st.current.pedals.delete(e.pointerId);
+      send();
+    };
+    return (
+      <div
+        role="group"
+        aria-label="Zoom: hold the top to zoom in, the bottom to zoom out"
+        className={`absolute flex h-24 w-24 touch-none select-none flex-col items-center justify-between rounded-full border-2 border-white/40 bg-black/70 py-2 text-[11px] font-bold text-white shadow-xl ${className}`}
+        onPointerDown={zoomDown}
+        onPointerUp={zoomUp}
+        onPointerCancel={zoomUp}
+      >
+        <span>▲ ZOOM IN</span>
+        <span className="h-px w-14 bg-white/30" />
+        <span>▼ ZOOM OUT</span>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -2060,7 +2060,17 @@ export default function Walk360({ walkKey }: { walkKey?: string } = {}) {
     const pointers = new Map<number, { x: number; y: number }>();
     let pinch = 0;
     let zoomHold = 0;
+    // A FLAT VIDEO HAS NO CAMERA TO ZOOM (2026-12-02: the wheel's middle did nothing on a flat walk: only the 360° camera's
+    // field of view changed, and a flat picture is not drawn by that camera). Its picture is scaled in its own box, about
+    // the middle, 1× to 4×, by the same wheel and pinch. 360° walks zoom the camera as before.
+    let flatZoom = 1;
     const zoom = (f: number) => {
+      if (current?.flat) {
+        // f < 1 is zoom in (the camera's field of view shrinks), so the picture grows: divide.
+        flatZoom = THREE.MathUtils.clamp(flatZoom / f, 1, 4);
+        flatEl.style.transform = flatZoom === 1 ? "" : `scale(${flatZoom.toFixed(4)})`;
+        return;
+      }
       camera.fov = THREE.MathUtils.clamp(camera.fov * f, 30, 100);
       camera.updateProjectionMatrix();
     };
@@ -2250,6 +2260,8 @@ export default function Walk360({ walkKey }: { walkKey?: string } = {}) {
       const ease = 1 - Math.exp(-dt / EASE_S);
       // The wheel's middle held: zoom in or out, smoothly, as long as it is held (same limits as pinch).
       if (zoomHold) zoom(Math.exp(zoomHold * ZOOM_RATE * dt));
+      // Walked on to a 360° walk: the flat picture's zoom goes back to 1×.
+      if (flatZoom !== 1 && !current?.flat) { flatZoom = 1; flatEl.style.transform = ""; }
       const shape = (v: number) => Math.sign(v) * v * v;
 
       let wantTurn = shape(stickX);
@@ -2908,6 +2920,7 @@ export default function Walk360({ walkKey }: { walkKey?: string } = {}) {
               of the walk (owner, 2026-11-15: "the whole size of all and the wheel will be reduced 25%"). */}
           <div className={kitOn ? "pointer-events-none absolute inset-0 origin-bottom-right scale-75 [&>*]:pointer-events-auto" : "contents"}>
           <SteeringWheel
+            zoomOnly={view.flat}
             className={kitOn ? "bottom-[12.75rem] right-5" : "bottom-[9.25rem] right-5"}
             onMove={(x) => engine.current?.setMove(x, 0)}
             onZoom={(z) => engine.current?.setZoom(z)}
