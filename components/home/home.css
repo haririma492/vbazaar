@@ -18,10 +18,19 @@
 .ovca .vb-nav .vb-sign svg { width: 66px; height: 45px; display: block; }
 .vb-lang { border: 1px solid rgba(212, 168, 67, 0.45); border-radius: 4px; padding: 5px 10px; color: var(--gold-light); font-size: 13px; white-space: nowrap; }
 
-/* The menu (components/home/SiteHeader.tsx): the pages in one row under the header, no button. */
+/* The menu row and the Virtual Bazaar submenu. */
 .vb-menu-bar { position: sticky; top: 64px; z-index: 199; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 4px; padding: 8px 5%; background: rgba(13, 31, 60, 0.96); border-bottom: 1px solid rgba(212, 168, 67, 0.18); }
-.vb-menu-bar a { color: rgba(255, 255, 255, 0.82); font-size: 14px; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
-.vb-menu-bar a:hover { background: rgba(212, 168, 67, 0.14); color: #fff; }
+.vb-menu-bar a, .vb-menu-bar .vb-menu-toggle { color: rgba(255, 255, 255, 0.82); font-size: 14px; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+.vb-menu-bar a:hover, .vb-menu-bar .vb-menu-toggle:hover { background: rgba(212, 168, 67, 0.14); color: #fff; }
+.vb-menu-group { position: relative; display: flex; flex-shrink: 0; align-items: flex-start; }
+.vb-menu-disclosure { width: 32px; }
+.vb-menu-bar .vb-menu-toggle { display: block; padding-inline: 0; list-style: none; text-align: center; cursor: pointer; }
+.vb-menu-toggle::-webkit-details-marker { display: none; }
+.vb-menu-toggle span { display: inline-block; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.vb-menu-disclosure[open] .vb-menu-toggle span { transform: translateY(1px) rotate(225deg); }
+.vb-menu-submenu { position: absolute; inset-block-start: 100%; inset-inline-end: 0; display: flex; margin-block-start: 4px; }
+.vb-menu-bar .vb-menu-submenu a { border: 1px solid rgba(212, 168, 67, 0.35); border-radius: 8px; background: #0d1f3c; }
+.vb-menu-bar .vb-menu-submenu a:hover { background: #26364d; }
 .vb-menu-sep { width: 1px; height: 18px; background: rgba(212, 168, 67, 0.35); margin: 0 6px; }
 .vb-h1-term { display: block; font-size: 0.42em; letter-spacing: 0.12em; color: var(--gold-light); margin-bottom: 0.5em; font-weight: 600; }
 .ovca[lang=fa] .vb-h1-term { letter-spacing: 0; }
@@ -36,10 +45,13 @@
      and on a narrower phone the name gives way, never the keys. */
   .ovca .vb-brand { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .ovca[lang=fa] .vb-brand { font-size: 16px; }
-  .vb-menu-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 6px 16px; top: 64px; }
+  .vb-menu-bar { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; overflow-x: auto; scrollbar-width: none; padding: 6px 16px; top: 64px; }
   .vb-menu-bar::-webkit-scrollbar { display: none; }
-  .vb-menu-bar a { font-size: 12.5px; padding: 5px 9px; }
-  .vb-menu-sep { flex-shrink: 0; }
+  .vb-menu-bar a, .vb-menu-bar .vb-menu-toggle { font-size: 12.5px; padding-block: 5px; }
+  .vb-menu-bar a { padding-inline: 9px; }
+  /* Let the scrollable row grow so the submenu stays inside it. */
+  .vb-menu-submenu { position: static; justify-content: flex-end; }
+  .vb-menu-sep { flex-shrink: 0; margin-block-start: 6px; }
   .vb-lang { padding: 5px 8px; font-size: 12px; }
 }
 .vs-docs-note { text-align: center; margin-top: 18px; font-size: 14px; }

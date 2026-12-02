@@ -1,8 +1,6 @@
 import TourBazaarLink from "@/components/brand/TourBazaarLink";
 import { PAGES, SITE_NAME } from "@/lib/seo";
 
-// The site's header and menu (owner, 2026-12-02: "move everything else to their own page that can be viewed only from
-// menu, so add proper menu structure"). The menu is a <details> list, so it opens without JavaScript on any screen.
 type Lang = "fa" | "en";
 
 const T = {
@@ -10,12 +8,14 @@ const T = {
     menu: "منو", visit: "بازدید", info: "اطلاعات", other: "English", otherLang: "en",
     home: PAGES.home.path, bazaar: PAGES.bazaar.path, aboutHref: "/about", termsHref: "/#terms",
     samples: "فروشگاه های نمونه", bazaarLink: "بازار مجازی", walk: "قدم بزنید", bazaar3d: "بازار سه‌بعدی",
+    bazaarMenu: "گزینه‌های بازار مجازی",
     terms: "شرایط خدمات", about: "درباره ما", brand: `${SITE_NAME.fa} تورنتو`, otherHref: PAGES.homeEn.path,
   },
   en: {
     menu: "Menu", visit: "Visit", info: "Information", other: "فارسی", otherLang: "fa",
     home: PAGES.homeEn.path, bazaar: PAGES.bazaarEn.path, aboutHref: "/en/about", termsHref: "/en#terms",
     samples: "Sample stores", bazaarLink: "Virtual Bazaar", walk: "Walk it", bazaar3d: "3D bazaar",
+    bazaarMenu: "Virtual Bazaar options",
     terms: "Terms of Service", about: "About us", brand: `${SITE_NAME.en} Toronto`, otherHref: PAGES.home.path,
   },
 } as const;
@@ -30,12 +30,18 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
         <a href={t.home} className="vb-brand">{t.brand}</a>
         <a href={t.otherHref} hrefLang={t.otherLang} lang={t.otherLang} className="vb-lang">{t.other}</a>
       </header>
-      {/* The menu itself: the pages in one row under the header, no button to open it. On a phone the row scrolls sideways. */}
       <nav className="vb-menu-bar" aria-label={t.menu}>
         <a href={t.home}>{t.samples}</a>
-        <a href={t.bazaar}>{t.bazaarLink}</a>
+        <div className="vb-menu-group">
+          <a href={t.bazaar}>{t.bazaarLink}</a>
+          <details className="vb-menu-disclosure">
+            <summary className="vb-menu-toggle" aria-label={t.bazaarMenu}><span aria-hidden /></summary>
+            <div className="vb-menu-submenu">
+              <a href={PAGES.bazaar3d.path}>{t.bazaar3d}</a>
+            </div>
+          </details>
+        </div>
         <a href="/vca/walk">{t.walk}</a>
-        <a href="/vca">{t.bazaar3d}</a>
         <span className="vb-menu-sep" aria-hidden />
         <a href={t.termsHref}>{t.terms}</a>
         <a href={t.aboutHref}>{t.about}</a>
