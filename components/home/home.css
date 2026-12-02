@@ -70,3 +70,11 @@
 /* The section headings («ببینید. بعد خودتان در آن قدم بزنید.» and the others of its size, .vs-h3) 25% smaller
    than olgoo.com's clamp(34px,4.6vw,56px) (owner, 2026-11-11). Here, not in vca.css: the import rewrites that file. */
 .ovca .vs-h3 { font-size: clamp(25.5px, 3.45vw, 42px); }
+
+/* The three bakeries at the top of the page (owner, 2026-12-02): links, then their tombstones. */
+.vb-dir-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 18px; }
+.vb-dir-link { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(212, 168, 67, 0.55); color: #f3d98a; text-decoration: none; font-weight: 600; }
+.vb-dir-link:hover { background: rgba(212, 168, 67, 0.12); }
+.vb-dir-tomb { text-align: center; align-items: center; }
+.vb-dir-tomb .vb-dir-door-none { font-size: 56px; font-weight: 700; color: #f3d98a; }
+.vb-dir-tomb .vb-dir-name { font-size: 18px; font-weight: 700; }
