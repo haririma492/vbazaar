@@ -47,6 +47,32 @@ const withDemo = process.argv.includes("--with-demo");
 const inStore = (key, slug) =>
   key.startsWith(`scenes/store-${slug}/`) || key.startsWith(`scenes/${slug}/`) || key.startsWith(`scenes/${slug}-`);
 
+/** The R2 hosts a kit's links point at (signed private ones and the public `r2.dev` ones). */
+const R2_HOST = /\.r2\.cloudflarestorage\.com$|\.r2\.dev$/;
+
+/** Every R2 link in a kit is taken into the folder and pointed at `/api/offline/<key>`. */
+async function localize(value, take) {
+  if (typeof value === "string") {
+    if (!/^https:\/\//.test(value)) return value;
+    const u = new URL(value);
+    if (!R2_HOST.test(u.hostname)) return value;
+    const key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));
+    await take(key, value);
+    return `/api/offline/${key.split("/").map(encodeURIComponent).join("/")}`;
+  }
+  if (Array.isArray(value)) {
+    const out = [];
+    for (const v of value) out.push(await localize(v, take));
+    return out;
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = await localize(v, take);
+    return out;
+  }
+  return value;
+}
+
 const mb = (n) => `${(n / 1048576).toFixed(0)} MB`;
 const fileOf = (key) => join(OUT, ...key.split("/"));
 
@@ -108,9 +134,27 @@ async function main() {
   const { walks } = await json("/api/splats/walks");
   save("scenes/walks.json", walks);
 
+  // One file that cannot be had is said and skipped; the rest still come.
+  const missed = [];
+  const take = (key, url) => download(key, url).catch((e) => { missed.push(key); console.log(`\n  ✗ ${e.message}`); });
+
+  const kitWalks = [];
+  // Each named store's kit (its photos, taken into the folder) and its record, as the store page reads it
+  // (`readStore`: slug, name, walk; no password). Without the record the store's page says "not found".
+  for (const slug of argStores) {
+    const kit = await json(`/api/kit/${slug}`).then((j) => j.kit).catch((e) => { console.log(`  ✗ ${slug}: ${e.message}`); return null; });
+    if (!kit) { missed.push(`stores/${slug}`); continue; }
+    console.log(`${slug}: its kit and photos …`);
+    const local = await localize(kit, take);
+    save(`stores/${slug}/offline-kit.json`, { ok: true, kit: local });
+    save(`stores/${slug}/store.json`, { slug, name: kit.title, passwordHash: "offline", out: { walk: kit.walk } });
+    if (kit.walk) kitWalks.push(kit.walk);
+  }
+
   // What /demo can reach: its walks, every door's shop, a store's other aisles.
   const stores = new Set();
   const todo = (argStores.length && !withDemo) ? [] : [startOf(walks), ...DEMO_WALKS].filter(Boolean);
+  todo.push(...kitWalks);
   for (const slug of argStores) {
     const found = Object.keys(walks.walks).filter((k) => inStore(k, slug));
     if (!found.length) console.log(`⚠️ No walk for store "${slug}" in olgoo.com's walks file (check the slug).`);
@@ -143,9 +187,6 @@ async function main() {
     else if (argStores.includes(store)) console.log(`  (no product list for ${store} on olgoo.com)`);
   }
 
-  // One file that cannot be had is said and skipped; the rest still come.
-  const missed = [];
-  const take = (key, url) => download(key, url).catch((e) => { missed.push(key); console.log(`\n  ✗ ${e.message}`); });
   for (const key of keys) {
     const walk = walks.walks[key];
     const rev = walk?.rev ? `?r=${walk.rev}` : "";
