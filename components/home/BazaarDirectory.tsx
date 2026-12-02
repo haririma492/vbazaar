@@ -62,7 +62,7 @@ export default function BazaarDirectory({ lang, dir }: { lang: Lang; dir: Direct
                 {store?.doorImage
                   // eslint-disable-next-line @next/next/no-img-element -- the store's own door photo
                   ? <img src={store.doorImage} alt="" loading="lazy" className="vb-dir-door" />
-                  : <span className="vb-dir-door vb-dir-door-none" aria-hidden>{nameIn(name).slice(0, 1)}</span>}
+                  : <span className="vb-dir-door vb-dir-door-none" aria-hidden>🚪</span>}
                 <span className="vb-dir-name">{nameIn(name)}</span>
                 <span className="vb-dir-meta">{store ? [store.category, placeName(store.place)].filter(Boolean).join(" · ") : "Pastry"}</span>
                 <span className="vb-dir-go">{t.enter}</span>
