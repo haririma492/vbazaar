@@ -357,7 +357,8 @@ export function checkUploadName(kind: UploadKind, name: string): string | null {
       return "This is the camera's raw file (.insv). Choose the .mp4 you exported from it instead (in the folder you exported to). Not exported yet? In Insta360 Studio: Export → 360 Video, 3840×1920 (4K) or larger, 25 fps, Rec.709 8-bit, H.264 or H.265. · این فایل خام دوربین است؛ فایل ‎.mp4 خروجی را انتخاب کنید.";
     }
     // A 360° walk or a flat (ordinary camera) video: the Video agent tells them apart by the picture's shape (2:1 is 360°).
-    return ext === "mp4" ? null : "The store's video is an .mp4: a 360° walk exported from Insta360 Studio, or an ordinary (flat) video. · ویدیوی فروشگاه باید ‎.mp4 باشد (۳۶۰ درجه یا معمولی).";
+    // An iPhone sends its video as .mov (its camera's H.264 or HEVC): the same picture, read by ffmpeg as it is.
+    return ext === "mp4" || ext === "mov" ? null : "The store's video is an .mp4 or .mov from the camera (a flat video; 360° if the camera made one). · ویدیوی فروشگاه باید ‎.mp4 یا ‎.mov باشد.";
   }
   // ⚠️ THE RAW .insv, FOR THE AGENTS (owner, 2026-11-05: "sounds good lets do" — the test of reading the
   // camera's gyro and its unexported picture). Kept beside the walk; the walk itself is still the .mp4.
