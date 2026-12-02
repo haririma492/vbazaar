@@ -9,6 +9,7 @@ import { r2Config } from "@/lib/splats/r2";
 import { placeOfStore, startOf } from "./bazaar";
 import { readBazaar, readIndex, readStore } from "./bucket";
 import { hasShortAddress } from "./store";
+import { featuredFirst } from "./directoryRules";
 
 export type DirPlace = { id: string; name: { en: string; fa: string }; walk: string; stores: number };
 export type DirStore = { slug: string; name: { en: string; fa: string }; category: string; doorImage?: string; walk: string; place?: string };
@@ -30,7 +31,7 @@ export async function readDirectory(): Promise<Directory> {
       const start = startOf(b, p.id);
       return start?.walk ? [{ id: p.id, name: p.name, walk: start.walk, stores: stores.filter((s) => s.place === p.id).length }] : [];
     });
-    return { places, stores };
+    return { places, stores: featuredFirst(stores) };
   } catch {
     return { places: [], stores: [] };
   }
