@@ -30,6 +30,8 @@
  *   PUT ?key&uploadId&partNumber                (a part through this server, when the browser may not PUT to R2)
  */
 import { mediaPath } from "@/lib/splats/media";
+import { deleteMasterObject } from "@/lib/splats/r2";
+import { filesAfterRemoval, removable, sizeOf } from "@/lib/stores/uploadsClear";
 import { NextRequest } from "next/server";
 import { MAX_WALK_AUDIO_BYTES, isWalkAudioKey, isWalkAudioType, walkAudioKey } from "@/lib/splats/keys";
 import { presignDownload, presignGet, r2Config, readCatalogue, readMastersText, readWalks, signImageHeaders, signImagePutUrl, writeCatalogue, writeMastersBytes, writeWalks } from "@/lib/splats/r2";
@@ -365,6 +367,25 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
     const slot: KitSlot = { shelf, ...(body.section !== undefined ? { section: Number(body.section) } : {}), ...(body.product !== undefined ? { product: Number(body.product) } : {}) };
     await updateKit(s.slug, (k) => removeFromKit(k ?? emptyKit(s.slug), slot));
     return ok();
+  }
+
+  // «Remove all uploads» (2026-12-02, option 2): the store's uploaded source files are deleted from the private
+  // masters bucket and taken off the record; the walk and what the crew built stay. Without `apply` it only counts.
+  if (body.action === "uploadsClear") {
+    if (who !== "operator") return fail(403, "Only the bazaar's operator removes a store's uploads.");
+    const files = removable(s.slug, s.files);
+    if (body.apply !== true) return ok({ count: files.length, bytes: sizeOf(files), names: files.slice(0, 8).map((u) => u.name) });
+    const gone = new Set<string>();
+    const failed: string[] = [];
+    for (const u of files) {
+      try { await deleteMasterObject(u.key); gone.add(u.key); } catch (e) { console.error("[uploads]", s.slug, u.key, e); failed.push(u.name); }
+    }
+    const at = new Date().toISOString();
+    const next = await updateStore(s.slug, (x) => addToThread(
+      { ...x, files: filesAfterRemoval(x.files, gone), updatedAt: at },
+      { at, from: "crew", text: `Operator removed ${gone.size} uploaded file(s)${failed.length ? `; ${failed.length} could not be removed: ${failed.join(", ")}` : ""}.` },
+    ));
+    return ok({ removed: gone.size, failed, store: next ? forPage(next) : null });
   }
 
   if (body.action === "upload") {

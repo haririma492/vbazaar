@@ -36,6 +36,7 @@ import MapCard from "./MapCard";
 import TitlesCard from "./TitlesCard";
 import KitCard from "./KitCard";
 import DemoCard from "./DemoCard";
+import UploadsCard from "./UploadsCard";
 import TidyCard from "./TidyCard";
 import WalkFrame from "./WalkFrame";
 import InstagramCard from "./InstagramCard";
@@ -279,6 +280,7 @@ export default function StorePage({ slug }: { slug: string }) {
       {/* «Refresh all agents» is off the page (owner, 2026-11-16: after the pastry redesign "number of these steps are
           obsolete"): its steps served the green lights and the filmed Shelf Tour. `RefreshAllCard.tsx` stays, unused. */}
       {op && page.walkUrl && page.products.length > 0 && <DemoCard api={api} onChange={load} />}
+      {op && <UploadsCard api={api} onChange={load} />}
 
       {op && <Card>
         <Bi fa="کار تیم ساخت" en="What the crew is doing" className="mb-3 text-[15px] font-bold text-amber-100" />

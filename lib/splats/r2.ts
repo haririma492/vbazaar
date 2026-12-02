@@ -318,6 +318,11 @@ export async function uploadFile(key: string, path: string, contentType = "appli
   wrote(key);
 }
 
+/** One object deleted from the PRIVATE masters bucket (a store's uploaded source file). Deleting a key that is not there is not an error. */
+export async function deleteMasterObject(key: string): Promise<void> {
+  await s3().send(new DeleteObjectCommand({ Bucket: r2Config().mastersBucket, Key: key }));
+}
+
 /** A local file put into the PRIVATE masters bucket at `key` (a shelf's stitched master photo). */
 export async function uploadMastersFile(key: string, path: string, contentType = "application/octet-stream"): Promise<void> {
   const { createReadStream, statSync } = await import("node:fs");
