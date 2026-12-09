@@ -19,21 +19,20 @@ permissions:
 
 jobs:
   iphone:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - name: Select Xcode 26
+      - name: Verify the iOS SDK
         run: |
-          shopt -s nullglob
-          candidates=(/Applications/Xcode_26*.app)
-          if [[ ${#candidates[@]} -eq 0 ]]; then
-            echo '::error::Xcode 26 is unavailable on this runner'
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          major=${sdk%%.*}
+          if [[ ! "$major" =~ ^[0-9]+$ ]] || (( major < 27 )); then
+            echo "::error::Expected iOS SDK 27 or later. Found $sdk."
             exit 1
           fi
-          xcode=$(printf '%s\n' "${candidates[@]}" | sort -V | tail -1)
-          sudo xcode-select --switch "$xcode/Contents/Developer"
-          xcodebuild -version
+          echo "iOS SDK $sdk"
       - name: Generate the VBazaar project
         working-directory: ios
         run: |
@@ -111,6 +110,14 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="$TEAM_ID" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" VBAZAAR_BASE_URL="$BASE_URL" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="$APP_VERSION"
+          archive_info="$RUNNER_TEMP/VBazaar.xcarchive/Products/Applications/VBazaar.app/Info.plist"
+          archive_sdk=$(plutil -extract DTSDKName raw -o - "$archive_info")
+          if [[ "$archive_sdk" =~ ^iphoneos([0-9]+)\. ]] && (( BASH_REMATCH[1] >= 27 )); then
+            echo "Archived with $archive_sdk" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Expected an iOS 27 or later archive. Found $archive_sdk."
+            exit 1
+          fi
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -19,7 +19,7 @@ Deploy the website API and configure its existing private R2 storage, the two li
 
 ## TestFlight and App Review
 
-1. Run **VBazaar iPhone** in GitHub Actions and enter the desired app version. The workflow builds with Xcode 26. A manual run archives and uploads for TestFlight. Pushes and pull requests compile for the simulator.
+1. Run **VBazaar iPhone** in GitHub Actions and enter the desired app version. The workflow uses GitHub’s `xcode-27` runner and checks that the archive uses iOS SDK 27 or later. A manual run archives and uploads for TestFlight. Pushes and pull requests compile for the simulator.
 2. Once Apple processes the build, assign it to the internal TestFlight tester group for VBazaar. Test on an iPhone using the actual TestFlight build.
 3. As a guest, open **Explore → Iranian Pastry Rasteh**. Open Nuttime and Oranous Bakery. For each, play and interact with **Shelf Tour** and **Free Tour**, tap a product and return to the store. Try pastry search across both shops.
 4. Verify phone sign-in, a test pickup or delivery order with each bakery, an owner reply, and the shopper reply. Verify the shop password, product edits, a photo and product assignment for an existing shelf, and a tour-update request with the operators' cooperation.
