@@ -34,7 +34,7 @@ struct Bakery: Codable, Identifiable, Hashable {
     var cover: String { slug == "nuttime" ? "NutTimeCover" : "OranousCover" }
 
     static let featured = [
-        Bakery(slug: "nuttime", en: "Nut Time", fa: "نات تایم", path: "/nuttime", image: nil, address: "", hours: ""),
+        Bakery(slug: "nuttime", en: "Nuttime", fa: "نات تایم", path: "/nuttime", image: nil, address: "", hours: ""),
         Bakery(slug: "oranous-bakery", en: "Oranous Bakery", fa: "شیرینی اورانوس", path: "/oranous", image: nil, address: "", hours: "")
     ]
 }

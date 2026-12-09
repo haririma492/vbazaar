@@ -1,5 +1,5 @@
 export const launchShops = [
-  { slug: "nuttime", en: "Nut Time", fa: "نات تایم", path: "/nuttime" },
+  { slug: "nuttime", en: "Nuttime", fa: "نات تایم", path: "/nuttime" },
   { slug: "oranous-bakery", en: "Oranous Bakery", fa: "شیرینی اورانوس", path: "/oranous" },
 ] as const;
 

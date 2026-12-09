@@ -10,7 +10,7 @@ type Lang = "fa" | "en";
 const FEATURED_NAMES: Record<string, { en: string; fa: string }> = {
   helogolab: { en: "Helo Golub", fa: "شیرینی هل و گلاب" },
   "oranous-bakery": { en: "Oranous Bakery", fa: "شیرینی اورانوس" },
-  nuttime: { en: "Nut Time", fa: "نات تایم" },
+  nuttime: { en: "Nuttime", fa: "نات تایم" },
 };
 
 const T = {

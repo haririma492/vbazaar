@@ -43,9 +43,11 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   const submission = useRef<{ signature: string; id: string }>();
   const outbox = useRef<{ signature: string; id: string }>();
   const basket = useBasket();
-  const picked = basket.lines.filter((line) => line.storeSlug === shop || (!line.storeSlug && [launchShop(shop)?.en, launchShop(shop)?.fa].some((name) => name === line.merchant)));
-  const opened = session.orders.find((order) => order.id === orderId);
   const selected = launchShop(shop)!;
+  const shopNames: string[] = [selected.en, selected.fa];
+  if (shop === "nuttime") shopNames.push("Nut Time"); // Baskets saved before store slugs may contain the old label.
+  const picked = basket.lines.filter((line) => line.storeSlug === shop || (!line.storeSlug && shopNames.includes(line.merchant ?? "")));
+  const opened = session.orders.find((order) => order.id === orderId);
 
   const refresh = useCallback(async (interactive = false) => {
     const sequence = ++refreshSequence.current;

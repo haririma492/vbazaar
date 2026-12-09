@@ -1,6 +1,6 @@
 # VBazaar iPhone release
 
-The two launch bakeries are Nut Time and Oranous Bakery. In the app, Explore opens the Iranian Pastry Rasteh. Both tours run inside the app for guests. Orders need verified phone sign-in and go to one bakery, with pickup or delivery notes and an order chat. Each bakery collects its own payments.
+The two launch bakeries are Nuttime and Oranous Bakery. In the app, Explore opens the Iranian Pastry Rasteh. Both tours run inside the app for guests. Orders need verified phone sign-in and go to one bakery, with pickup or delivery notes and an order chat. Each bakery collects its own payments.
 
 ## Release configuration
 
@@ -21,6 +21,6 @@ Deploy the website API and configure its existing private R2 storage, the two li
 
 1. Run **VBazaar iPhone** in GitHub Actions and enter the desired app version. The workflow builds with Xcode 26. A manual run archives and uploads for TestFlight. Pushes and pull requests compile for the simulator.
 2. Once Apple processes the build, assign it to the internal TestFlight tester group for VBazaar. Test on an iPhone using the actual TestFlight build.
-3. As a guest, open **Explore → Iranian Pastry Rasteh**. Open Nut Time and Oranous Bakery. For each, play and interact with **Shelf Tour** and **Free Tour**, tap a product and return to the store. Try pastry search across both shops.
+3. As a guest, open **Explore → Iranian Pastry Rasteh**. Open Nuttime and Oranous Bakery. For each, play and interact with **Shelf Tour** and **Free Tour**, tap a product and return to the store. Try pastry search across both shops.
 4. Verify phone sign-in, a test pickup or delivery order with each bakery, an owner reply, and the shopper reply. Verify the shop password, product edits, a photo and product assignment for an existing shelf, and a tour-update request with the operators' cooperation.
 5. After approval of the TestFlight build, select that build in App Store Connect, supply the App Review notes, and submit it. Provide reviewer access for the signed-in order and owner features. Include the guest path to the four tours in the notes.
