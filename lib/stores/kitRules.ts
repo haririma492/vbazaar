@@ -47,6 +47,7 @@ export const emptyKit = (store: string): Kit => ({ store, shelves: [], updated: 
 export type ShopProduct = {
   id: string; photo: string; thumb: string; more: string[];
   en: string; fa: string; priceCents: number | null; unit: Unit; note?: string;
+  catalogueNumber?: number;
 };
 export type ShopSection = { id: string; i: number; url: string; thumb: string; w: number; h: number; quad: number[] | null; products: ShopProduct[]; name?: { en: string; fa: string } };
 export type ShopShelf = {
@@ -58,6 +59,7 @@ export type ShopShelf = {
   /** From when (the walk's seconds) the tray shows this shelf: marked by the operator on the store's page. */
   trayAt?: number;
   trayEnd?: number;
+  displayUpdatedAt?: string;
 };
 export type ShopKit = {
   store: string; walk: string | null; /** The walk's address for share links (short when the store has one). */ link: string | null; title: { en: string; fa: string } | null; merchant: string; shelves: ShopShelf[];

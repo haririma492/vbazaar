@@ -20,7 +20,7 @@ import PhotoZoom from "@/components/common/PhotoZoom";
 import { offerItemId, type BasketLine } from "@/lib/sarekooche";
 import { addToBasket } from "@/components/basket/useBasket";
 import {
-  addItem, isPinned, isSiteUrl, itemTime, removeItem, setTitle, sortItemPins, updateItem, walkOf,
+  addItem, isPinned, isSiteUrl, itemTime, removeItem, setTitle, sortItemPins, storeSlugOf, updateItem, walkOf,
   type ItemPin, type Walk, type WalkItem, type Walks,
 } from "@/lib/splats/walks";
 import {
@@ -60,9 +60,10 @@ const amountSay = (a: number) => String(Math.round(a * 1000) / 1000);
  * at that weight's price («پسته · 1.5 lb — $19.49»), so the basket needs no
  * notion of weight. Without the list, what the item was tagged with.
  */
-export function itemLine(item: WalkItem, walkKey: string, walk: Walk | null, lang: Lang, product?: Product, amount = 1): BasketLine {
+export function itemLine(item: WalkItem, walkKey: string, walk: Walk | null, lang: Lang, product?: Product, amount = 1): BasketLine & { storeSlug?: string } {
   const href = `/vca/walk?v=${encodeURIComponent(walkKey)}`;
   const merchant = shopName(walkKey, walk, lang);
+  const storeSlug = storeSlugOf(walkKey) ?? undefined;
   if (product) {
     const weighed = byWeight(product.unit);
     const name = productName(product, lang);
@@ -77,6 +78,7 @@ export function itemLine(item: WalkItem, walkKey: string, walk: Walk | null, lan
       label: weighed ? `${name} · ${amountSay(amount)} ${unit}` : name,
       ...(other !== name ? { sub: `${other}${product.sku ? ` · #${product.sku}` : ""}` } : product.sku ? { sub: `#${product.sku}` } : {}),
       merchant,
+      storeSlug,
       ...(cents !== null ? { price: formatCents(cents) } : {}),
       ...(product.photo ? { imageUrl: product.photo } : {}),
       href,
@@ -89,6 +91,7 @@ export function itemLine(item: WalkItem, walkKey: string, walk: Walk | null, lan
     label: lang === "fa" && fa ? fa : item.label.en,
     ...(fa ? { sub: lang === "fa" ? item.label.en : fa } : {}),
     merchant,
+    storeSlug,
     ...(item.special ? { price: item.special.now } : item.price ? { price: item.price } : {}),
     ...(item.image ? { imageUrl: item.image } : {}),
     href,

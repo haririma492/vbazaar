@@ -51,9 +51,11 @@ export function useBasket() {
     setReady(true);
     window.addEventListener(EVENT, sync);
     window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
     return () => {
       window.removeEventListener(EVENT, sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
     };
   }, []);
   const setQty = useCallback((id: string, qty: number) => write(setQtyOf(read(), id, qty)), []);

@@ -3298,7 +3298,9 @@ export default function Walk360({ walkKey }: { walkKey?: string } = {}) {
             aspect={picked.section.w && picked.section.h ? picked.section.w / picked.section.h : picked.from.width / Math.max(1, picked.from.height)}
             target={picked.target} onClose={closePicked} />
           <div className="fixed z-50" style={{ left: picked.panel.left, top: picked.panel.top, width: picked.panel.width, height: picked.panel.height }}>
-            <KitPanel section={picked.section} title={picked.shelf.label} merchant={kit.merchant} href={typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : undefined}
+            <KitPanel section={picked.section} title={picked.shelf.label} merchant={kit.merchant} storeSlug={kit.store}
+              display={picked.shelf.displayUpdatedAt && picked.shelf.photo ? { photo: picked.shelf.photo.url, updatedAt: picked.shelf.displayUpdatedAt } : undefined}
+              href={typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : undefined}
               lang={kitLang} onLang={setKitLang} onClose={closePicked} className="h-full w-full"
               share={{ base: kit.link, shelf: picked.shelf.id }} highlight={picked.highlight} />
           </div>

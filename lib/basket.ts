@@ -18,6 +18,7 @@ export type BasketLine = {
   sub?: string;
   /** The store's name: the basket lists lines under it. */
   merchant?: string;
+  storeSlug?: string;
   /** As shown, e.g. "$12.99" (per line, for one). */
   price?: string;
   imageUrl?: string;
@@ -53,6 +54,7 @@ export function cleanLine(v: unknown, now = new Date()): BasketLine | null {
   const imageUrl = safeHref(r.imageUrl), href = safeHref(r.href);
   if (sub) line.sub = sub;
   if (merchant) line.merchant = merchant;
+  if (typeof r.storeSlug === "string" && /^[a-z0-9-]{1,60}$/.test(r.storeSlug)) line.storeSlug = r.storeSlug;
   if (price) line.price = price;
   if (imageUrl) line.imageUrl = imageUrl;
   if (href) line.href = href;

@@ -532,6 +532,31 @@ export async function writeMastersJson(key: string, value: unknown): Promise<voi
   }));
 }
 
+/** Retry a private JSON update if another instance wrote the object first. */
+export async function updateMastersJson<T>(key: string, initial: T, update: (current: T) => T): Promise<T> {
+  const Bucket = r2Config().mastersBucket;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const current = await s3().send(new GetObjectCommand({ Bucket, Key: key })).catch((error) => {
+      if (error.name === "NoSuchKey" || error.$metadata?.httpStatusCode === 404) return null;
+      throw error;
+    });
+    const data = current ? JSON.parse(await current.Body!.transformToString()) as T : initial;
+    const next = update(data);
+    if (current && next === data) return data;
+    try {
+      await s3().send(new PutObjectCommand({
+        Bucket, Key: key, Body: JSON.stringify(next), ContentType: "application/json", CacheControl: "no-store",
+        ...(current ? { IfMatch: current.ETag } : { IfNoneMatch: "*" }),
+      }));
+      return next;
+    } catch (error) {
+      const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+      if (status !== 409 && status !== 412) throw error;
+    }
+  }
+  throw new Error("Too many concurrent updates");
+}
+
 // ── Moving the walk videos into the private bucket (`media.ts`) ─────────────
 
 export type VideoMove = {

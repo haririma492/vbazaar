@@ -25,7 +25,9 @@ import { namesFor, OverBudget, sameProduct, type Purse } from "./ai";
 import { jpegOf, run } from "./media";
 import { MATCH_SURE } from "./websiteMatchRules";
 import { photosOf as productPhotos } from "./googlePhotosRules";
-import { emptyKit, placeSig, shotKey, splitPick, toMatch, toPlace, type Kit, type KitPhoto, type KitProduct, type ShopKit, type ShopProduct } from "./kitRules";
+import { shelfPhotos } from "@/lib/iphone/shelves";
+import { launchShop } from "@/lib/iphone/release";
+import { emptyKit, placeSig, shotKey, splitPick, toMatch, toPlace, type Kit, type KitPhoto, type KitProduct, type ShopKit, type ShopProduct, type ShopShelf } from "./kitRules";
 
 export const kitKey = (slug: string) => `stores/${slug}/kit.json`;
 /** Where the photos shoppers see are kept: PRIVATE (masters bucket), each `<folder>/photo.<ext>` and `thumb.jpg`. */
@@ -238,8 +240,10 @@ export async function shopKit(s: StoreRecord): Promise<ShopKit | null> {
   const kit = await signedKit(stored);
   const [walks, c] = await Promise.all([s.out.walk ? readWalks().catch(() => null) : null, readCatalogue(sceneOf(s.slug)).catch(() => null)]);
   const walk = s.out.walk ? walks?.walks[s.out.walk] : undefined;
+  const displayPhotos = launchShop(s.slug) ? await shelfPhotos(s.slug).catch(() => ({} as Awaited<ReturnType<typeof shelfPhotos>>)) : {};
   const byWeb = new Map<string, Product>((c?.products ?? []).filter((p) => p.web).map((p) => [p.web!, p] as [string, Product]));
-  const shelves = kit.shelves.flatMap((sh) => {
+  const byNumber = new Map<number, Product>((c?.products ?? []).map((p) => [p.n, p]));
+  const shelves = kit.shelves.flatMap<ShopShelf>((sh) => {
     const z = walk?.zooms?.find((x) => x.id === sh.id);
     const sections = sh.sections.filter((x) => x.photo.url).map((x) => ({
       id: x.id, i: x.i, ...(x.name ? { name: { en: x.name.en, fa: x.name.fa ?? x.name.en } } : {}), url: x.photo.url!, thumb: x.photo.thumb ?? x.photo.url!, w: x.photo.w ?? 0, h: x.photo.h ?? 0, quad: x.place?.quad ?? null,
@@ -255,9 +259,11 @@ export async function shopKit(s: StoreRecord): Promise<ShopKit | null> {
           const all = site ? productPhotos(site) : [];
           const sitePhotos = shot && all[shot] ? [all[shot], ...all.filter((_, i) => i !== shot)] : all;
           // The operator's own photo from their computer (owner, 2026-11-16) comes first; the website's follow.
-          const first = p?.photo.url ?? sitePhotos[0] ?? "";
+          const ownerPhoto = site?.photo?.includes(`/scenes/store-${s.slug}/iphone-products/`) ? site.photo : undefined;
+          const first = ownerPhoto ?? p?.photo.url ?? sitePhotos[0] ?? "";
           return {
-            id, photo: first, thumb: p ? p.photo.thumb ?? p.photo.url! : first, more: (p ? sitePhotos : sitePhotos.slice(1)).slice(0, 8),
+            id, photo: first, thumb: ownerPhoto ?? (p ? p.photo.thumb ?? p.photo.url! : first), more: sitePhotos.filter((url) => url !== first).slice(0, 8),
+            ...(site ? { catalogueNumber: site.n } : {}),
             en: site?.en || (site && !site.fa ? "Photo (name later)" : site?.en ?? ""), fa: site?.fa ?? "", priceCents: site?.priceCents ?? null, unit: site?.unit ?? "piece", ...(site?.note ? { note: site.note.slice(0, 300) } : {}),
           };
         };
@@ -286,6 +292,21 @@ export async function shopKit(s: StoreRecord): Promise<ShopKit | null> {
       sections, outline: z?.outline ?? [], ...(z?.trayAt !== undefined ? { trayAt: z.trayAt } : {}), ...(z?.trayEnd !== undefined ? { trayEnd: z.trayEnd } : {}),
     }];
   });
+  await Promise.all(shelves.map(async (shelf) => {
+    const display = displayPhotos[shelf.id];
+    if (!display) return;
+    const url = await signKit(display.key);
+    const photo = { url, thumb: url, w: display.width, h: display.height };
+    const products = display.products.flatMap((n): ShopProduct[] => {
+      const p = byNumber.get(n);
+      if (!p) return [];
+      const [first = "", ...more] = productPhotos(p);
+      return [{ id: `display-${n}`, catalogueNumber: n, photo: first, thumb: first, more, en: p.en ?? "", fa: p.fa ?? "", priceCents: p.priceCents, unit: p.unit, note: p.note }];
+    });
+    shelf.photo = photo;
+    shelf.displayUpdatedAt = display.takenAt;
+    shelf.sections = [{ ...photo, id: `${shelf.id}-display`, i: 1, quad: null, products }];
+  }));
   // In walking order: when each shelf is first in view, then its number.
   shelves.sort((a, b) => (a.outline[0]?.t ?? 1e9) - (b.outline[0]?.t ?? 1e9) || (a.n ?? 1e9) - (b.n ?? 1e9));
   const { musicOf, radiosOf } = await import("@/lib/splats/walks");

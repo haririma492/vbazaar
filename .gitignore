@@ -12,3 +12,5 @@ next-env.d.ts
 # The demo without internet: the folder `npm run offline:pack` fills (videos, GBs)
 /offline/
 __pycache__/
+/ios/VBazaar.xcodeproj/
+/ios/Info.plist

@@ -1,0 +1,29 @@
+.vb-iphone { color-scheme: light; min-height: 100dvh; max-width: 46rem; margin: auto; padding: 1.25rem; color: #17362b; background: #fffbf3; font: 16px/1.5 system-ui, sans-serif; }
+.vb-iphone h1 { font-size: 1.8rem; font-weight: 760; margin-bottom: .7rem; }
+.vb-iphone h2 { font-size: 1.2rem; font-weight: 720; margin-bottom: .65rem; }
+.vb-iphone h3 { font-weight: 720; margin-top: 1rem; }
+.vb-iphone section { margin-block: 1rem; padding: 1rem; border: 1px solid #ddd9ca; border-radius: .9rem; background-color: #fff; }
+.vb-iphone form, .vb-iphone label { display: grid; gap: .5rem; }
+.vb-iphone form { margin: .85rem 0; gap: .75rem; }
+.vb-iphone label { font-weight: 640; }
+.vb-iphone input, .vb-iphone textarea, .vb-iphone select { width: 100%; min-height: 44px; padding: .55rem; border-radius: .5rem; border: 1px solid #aaa798; color: #17362b; background: #fff; }
+.vb-iphone textarea { min-height: 72px; }
+.vb-iphone button { padding: .58rem .88rem; min-height: 44px; border-radius: .6rem; font-weight: 650; color: white; background: #214e3f; }
+.vb-iphone button.secondary { color: #214e3f; background: #edf3ef; }
+.vb-iphone button:disabled { opacity: .55; }
+.vb-iphone p { margin-block: .4rem; }
+.vb-iphone a { text-decoration: underline; color: #214e3f; }
+.vb-iphone small { display: block; color: #516459; }
+.vb-iphone-list, .vb-iphone-messages { list-style: none; margin: .6rem 0; padding: 0; }
+.vb-iphone-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding-block: .5rem; border-bottom: 1px solid #e7e5d9; }
+.vb-iphone-list li > span { flex: 1; }
+.vb-iphone-quantity { width: 3.8rem; }
+.vb-iphone-messages li { margin: .65rem 0; padding: .65rem; border-radius: .6rem; background: #edf3ef; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vb-iphone-error { padding: .65rem; color: #971f23; background: #fff0ee; border-radius: .5rem; }
+.vb-iphone-account button { margin: .3rem .45rem .2rem 0; }
+.vb-iphone img { max-height: 175px; object-fit: contain; border-radius: .5rem; }
+.vb-iphone fieldset { display: grid; gap: .4rem; border: 1px solid #ddd9ca; padding: .6rem; border-radius: .5rem; }
+.vb-iphone fieldset label { display: flex; align-items: center; }
+.vb-iphone fieldset input[type=checkbox] { width: 1.2rem; min-height: 1.5rem; }
+.vb-iphone-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.vb-iphone-products { max-height: 14rem; overflow: auto; }

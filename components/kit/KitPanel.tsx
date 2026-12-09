@@ -27,7 +27,7 @@ function amountSay(a: number, unit: ShopProduct["unit"], lang: Lang) {
   return lang === "fa" ? `${fa(String(a))} ${u}` : `${a} ${u}`;
 }
 
-function Row({ p, lang, merchant, href, share, lit }: { p: ShopProduct; lang: Lang; merchant: string; href?: string; share?: { base: string | null | undefined; shelf: string }; lit?: boolean }) {
+function Row({ p, lang, merchant, storeSlug, href, share, lit }: { p: ShopProduct; lang: Lang; merchant: string; storeSlug?: string; href?: string; share?: { base: string | null | undefined; shelf: string }; lit?: boolean }) {
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => { if (lit) ref.current?.scrollIntoView({ block: "center" }); }, [lit]);
   const weighed = byWeight(p.unit);
@@ -47,10 +47,11 @@ function Row({ p, lang, merchant, href, share, lit }: { p: ShopProduct; lang: La
   // even those with no price (for proof of concept)"); the basket line then has no price.
   const add = () => {
     addToBasket({
-      id: `kit:${p.id}${weighed ? `:${amount}` : ""}`,
+      id: `kit:${storeSlug ? `${storeSlug}:` : ""}${p.id}${weighed ? `:${amount}` : ""}`,
       label: p.en || p.fa || "Product",
       sub: [p.fa && p.fa !== p.en ? p.fa : "", weighed ? amountSay(amount, p.unit, "en") : ""].filter(Boolean).join(" · ") || undefined,
       merchant,
+      storeSlug,
       ...(priced ? { price: formatCents(Math.round(p.priceCents! * (weighed ? amount : 1))) } : {}),
       imageUrl: p.thumb || p.photo,
       href,
@@ -159,11 +160,12 @@ function BigPhoto({ photos, at, onAt, name, lang, onClose }: { photos: string[];
   );
 }
 
-export default function KitPanel({ section, title, merchant, href, lang, onLang, onClose, className = "", share, highlight }: {
+export default function KitPanel({ section, title, merchant, storeSlug, href, lang, onLang, onClose, className = "", share, highlight, display }: {
   section: ShopSection;
   /** The shelf's name, shown at the top. */
   title: { en: string; fa: string };
   merchant: string;
+  storeSlug?: string;
   href?: string;
   lang: Lang;
   onLang: (l: Lang) => void;
@@ -173,6 +175,7 @@ export default function KitPanel({ section, title, merchant, href, lang, onLang,
   share?: { base: string | null | undefined; shelf: string };
   /** A product opened from a shared link: shown lit, scrolled to. */
   highlight?: string;
+  display?: { photo: string; updatedAt: string };
 }) {
   const products = section.products;
   return (
@@ -189,7 +192,12 @@ export default function KitPanel({ section, title, merchant, href, lang, onLang,
         <button type="button" onClick={onClose} aria-label={lang === "fa" ? "بستن" : "Close"} className="rounded-full px-2 text-[22px] leading-none text-neutral-500 hover:text-neutral-900">×</button>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto px-4">
-        {products.map((p) => <Row key={p.id} p={p} lang={lang} merchant={merchant} href={href} share={share} lit={p.id === highlight} />)}
+        {display && <li className="border-b border-neutral-200 py-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- shop owner's current shelf photo */}
+          <img {...noSave} src={display.photo} alt={lang === "fa" ? title.fa : title.en} className="max-h-56 w-full rounded-lg object-contain" />
+          <p className="text-center text-xs text-neutral-600">{lang === "fa" ? "تاریخ عکس" : "Display photo"} · {new Date(display.updatedAt).toLocaleDateString(lang === "fa" ? "fa-IR" : "en-CA")}</p>
+        </li>}
+        {products.map((p) => <Row key={p.id} p={p} lang={lang} merchant={merchant} storeSlug={storeSlug} href={href} share={share} lit={p.id === highlight} />)}
         {!products.length && <li className="py-6 text-center text-[13px] text-neutral-500">{lang === "fa" ? "محصولات این بخش به‌زودی." : "This section's products are coming soon."}</li>}
       </ul>
     </div>

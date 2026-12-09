@@ -417,7 +417,8 @@ export default function KitShelfTour({ slug, kit }: { slug: string; kit: ShopKit
               style={{ left: shown.x, top: shown.y, width: shown.w, height: shown.h, transition: `all ${GROW_MS}ms cubic-bezier(.2,.8,.2,1)` }}>
               <Watermark size="lg" address={false} sparse />
             </div>
-            <KitPanel share={{ base: kit.link, shelf: shelf.id }} section={open.section} title={shelf.label} merchant={kit.merchant || name} href={shelfTourPath(slug)}
+            <KitPanel share={{ base: kit.link, shelf: shelf.id }} section={open.section} title={shelf.label} merchant={kit.merchant || name} storeSlug={slug} href={shelfTourPath(slug)}
+              display={shelf.displayUpdatedAt && shelf.photo ? { photo: shelf.photo.url, updatedAt: shelf.displayUpdatedAt } : undefined}
               lang={lang} onLang={setLang} onClose={close} highlight={open.highlight}
               className={narrow ? "absolute inset-x-2 bottom-2 top-[44%]" : "absolute bottom-3 right-3 top-3 w-[400px] max-w-[42%]"}
             />
