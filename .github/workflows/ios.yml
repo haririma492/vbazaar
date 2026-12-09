@@ -43,7 +43,36 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild build -project VBazaar.xcodeproj -scheme VBazaar \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/VBazaarDerived" CODE_SIGNING_ALLOWED=NO
+      - name: Capture the Explore screen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/vbazaar-iphone'
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [phone for runtime in reversed(sorted(devices)) if ".iOS-" in runtime
+                    for phone in devices[runtime] if phone["name"].startswith("iPhone")]
+          if not phones:
+              raise SystemExit("No iPhone simulator is available")
+          print(next((p["udid"] for p in phones if p["name"] == "iPhone 17"), phones[0]["udid"]))')
+          trap 'xcrun simctl shutdown "$device" >/dev/null 2>&1 || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl ui "$device" appearance light
+          xcrun simctl status_bar "$device" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$device" "$RUNNER_TEMP/VBazaarDerived/Build/Products/Debug-iphonesimulator/VBazaar.app"
+          xcrun simctl launch "$device" app.vbazaar.ios
+          sleep 3
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/VBazaar-Explore.png"
+      - name: Save the iPhone preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/vbazaar-iphone'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VBazaar-iPhone-preview
+          path: ${{ runner.temp }}/VBazaar-Explore.png
+          if-no-files-found: error
       - name: Archive and upload to TestFlight
         if: github.event_name == 'workflow_dispatch'
         working-directory: ios

@@ -30,6 +30,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmDeletion, setConfirmDeletion] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [phone, setPhone] = useState("");
@@ -116,7 +117,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   }
 
   return <main className="vb-iphone" dir="ltr" lang="en">
-    <h1>{owner ? "My Shop" : "Your orders"}</h1>
+    <header className="vb-iphone-header"><h1>{owner ? "My Shop" : "Your orders"}</h1></header>
     {error && <p role="alert" className="vb-iphone-error">{error}</p>}
     {!opened && <label>Bakery<select value={shop} onChange={(e) => changeShop(e.target.value as LaunchShop)}>
       {launchShops.map((item) => <option key={item.slug} value={item.slug}>{item.en}</option>)}
@@ -174,7 +175,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
     {!opened && (ownerSigned || session.shopper) && <section>
       <h2>{owner ? `${selected.en} orders` : "Order conversations"}</h2>
       {session.orders.length ? <ul className="vb-iphone-list">{session.orders.map((order) => <li key={order.id}>
-        <button className="secondary" onClick={() => { setOrderId(order.id); setDraft(""); }}>
+        <button className="secondary vb-iphone-order-link" onClick={() => { setOrderId(order.id); setDraft(""); }}>
           {owner ? order.items[0]?.label || "Order" : launchShop(order.shop)?.en} · {order.fulfillment} · #{order.id.slice(0, 8)}
           <small>{new Date(order.createdAt).toLocaleString()} · {order.messages.length} messages</small>
         </button>
@@ -187,7 +188,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <p>{opened.fulfillment === "pickup" ? "Pickup" : "Delivery"}{opened.details ? ` · ${opened.details}` : ""}</p>
       <ul>{opened.items.map((item, i) => <li key={i}>{item.quantity} × {item.label}{item.detail ? ` · ${item.detail}` : ""}</li>)}</ul>
       <h3>Order chat</h3>
-      <ol className="vb-iphone-messages" aria-live="polite">{opened.messages.map((message) => <li key={message.id}>
+      <ol className="vb-iphone-messages" aria-live="polite">{opened.messages.map((message) => <li key={message.id} data-outgoing={message.author === (owner ? "shop" : "shopper")}>
         <small>{message.author === "shop" ? launchShop(opened.shop)?.en : "Shopper"} · {new Date(message.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small>
         <MessageText text={message.text} />
       </li>)}</ol>
@@ -209,9 +210,15 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <h2>Account</h2>
       <p>Signed in with number ending in {session.shopper.lastFour}.</p>
       <button className="secondary" disabled={busy} onClick={() => act(null, async () => { await request(api, { action: "signOut" }); await refresh(true); })}>Sign out</button>
-      <button className="secondary" disabled={busy} onClick={() => {
-        if (window.confirm("Delete your VBazaar account, order requests, and chats?")) void act(null, async () => { await request(api, { action: "deleteAccount" }); await refresh(true); });
-      }}>Delete account</button>
+      {confirmDeletion ? <div className="vb-iphone-delete">
+        <p>Delete your VBazaar account, order requests, and chats?</p>
+        <button className="secondary" onClick={() => setConfirmDeletion(false)}>Cancel</button>
+        <button className="danger" disabled={busy} onClick={() => act(null, async () => {
+          await request(api, { action: "deleteAccount" });
+          setConfirmDeletion(false);
+          await refresh(true);
+        })}>Delete permanently</button>
+      </div> : <button className="secondary" disabled={busy} onClick={() => setConfirmDeletion(true)}>Delete account</button>}
     </section>}
   </main>;
 }

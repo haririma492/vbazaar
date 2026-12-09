@@ -1,29 +1,57 @@
-.vb-iphone { color-scheme: light; min-height: 100dvh; max-width: 46rem; margin: auto; padding: 1.25rem; color: #17362b; background: #fffbf3; font: 16px/1.5 system-ui, sans-serif; }
-.vb-iphone h1 { font-size: 1.8rem; font-weight: 760; margin-bottom: .7rem; }
-.vb-iphone h2 { font-size: 1.2rem; font-weight: 720; margin-bottom: .65rem; }
-.vb-iphone h3 { font-weight: 720; margin-top: 1rem; }
-.vb-iphone section { margin-block: 1rem; padding: 1rem; border: 1px solid #ddd9ca; border-radius: .9rem; background-color: #fff; }
-.vb-iphone form, .vb-iphone label { display: grid; gap: .5rem; }
-.vb-iphone form { margin: .85rem 0; gap: .75rem; }
-.vb-iphone label { font-weight: 640; }
-.vb-iphone input, .vb-iphone textarea, .vb-iphone select { width: 100%; min-height: 44px; padding: .55rem; border-radius: .5rem; border: 1px solid #aaa798; color: #17362b; background: #fff; }
-.vb-iphone textarea { min-height: 72px; }
-.vb-iphone button { padding: .58rem .88rem; min-height: 44px; border-radius: .6rem; font-weight: 650; color: white; background: #214e3f; }
-.vb-iphone button.secondary { color: #214e3f; background: #edf3ef; }
+html:has(.vb-iphone) body { background: #f8f3e9; }
+
+.vb-iphone {
+  --paper: #f8f3e9;
+  --surface: #fffbf3;
+  --ink: #193128;
+  --muted: #58665b;
+  --edge: #e6dcc9;
+  --forest: #173d30;
+  --green: #e4eddf;
+  min-height: 100dvh;
+  max-width: 42rem;
+  margin: auto;
+  padding: 1rem 1.125rem 2rem;
+  color-scheme: light;
+  color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.vb-iphone-header { padding: .7rem .25rem 1.2rem; }
+.vb-iphone h1, .vb-iphone h2 { font-family: 'New York', Georgia, serif; font-weight: 600; line-height: 1.18; }
+.vb-iphone h1 { font-size: 2.1rem; letter-spacing: -.04em; }
+.vb-iphone h2 { font-size: 1.32rem; margin: 0 0 .8rem; }
+.vb-iphone h3 { margin-top: 1rem; font-weight: 700; }
+.vb-iphone section { margin-block: .9rem; padding: 1rem; border: 1px solid var(--edge); border-radius: 1.1rem; background: var(--surface); }
+.vb-iphone form, .vb-iphone label { display: grid; gap: .4rem; }
+.vb-iphone form { margin: .75rem 0 0; gap: .8rem; }
+.vb-iphone label { font-size: .92rem; font-weight: 650; }
+.vb-iphone input, .vb-iphone textarea, .vb-iphone select {
+  width: 100%; min-height: 46px; padding: .55rem .65rem; border-radius: .65rem; border: 1px solid #bdb9a9;
+  color: var(--ink); background: #fffdf8; font-size: 16px;
+}
+.vb-iphone textarea { min-height: 75px; }
+.vb-iphone input:focus, .vb-iphone textarea:focus, .vb-iphone select:focus { border-color: #437d67; outline: 2px solid #437d6738; }
+.vb-iphone button { padding: .66rem .9rem; min-height: 44px; border-radius: .7rem; font-weight: 650; color: #fff8e9; background: var(--forest); }
+.vb-iphone button.secondary { color: var(--ink); background: var(--green); }
+.vb-iphone button.danger { color: #fff; background: #8d292b; }
 .vb-iphone button:disabled { opacity: .55; }
 .vb-iphone p { margin-block: .4rem; }
-.vb-iphone a { text-decoration: underline; color: #214e3f; }
-.vb-iphone small { display: block; color: #516459; }
+.vb-iphone a { text-decoration: underline; color: var(--forest); }
+.vb-iphone small { display: block; color: var(--muted); }
 .vb-iphone-list, .vb-iphone-messages { list-style: none; margin: .6rem 0; padding: 0; }
-.vb-iphone-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding-block: .5rem; border-bottom: 1px solid #e7e5d9; }
+.vb-iphone-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding-block: .6rem; border-bottom: 1px solid var(--edge); }
 .vb-iphone-list li > span { flex: 1; }
+.vb-iphone-list li:last-child { border-bottom: 0; }
+.vb-iphone-order-link { width: 100%; text-align: left; }
 .vb-iphone-quantity { width: 3.8rem; }
-.vb-iphone-messages li { margin: .65rem 0; padding: .65rem; border-radius: .6rem; background: #edf3ef; white-space: pre-wrap; overflow-wrap: anywhere; }
-.vb-iphone-error { padding: .65rem; color: #971f23; background: #fff0ee; border-radius: .5rem; }
-.vb-iphone-account button { margin: .3rem .45rem .2rem 0; }
-.vb-iphone img { max-height: 175px; object-fit: contain; border-radius: .5rem; }
-.vb-iphone fieldset { display: grid; gap: .4rem; border: 1px solid #ddd9ca; padding: .6rem; border-radius: .5rem; }
+.vb-iphone-messages li { margin: .6rem 1.1rem .6rem 0; padding: .75rem; border-radius: .35rem .85rem .85rem; background: #eee7d8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vb-iphone-messages li[data-outgoing='true'] { margin: .6rem 0 .6rem 1.1rem; border-radius: .85rem .35rem .85rem .85rem; background: var(--green); }
+.vb-iphone-error, .vb-iphone-delete { padding: .7rem; color: #8d292b; background: #fff0ee; border-radius: .65rem; }
+.vb-iphone-account button { margin: .3rem .4rem .2rem 0; }
+.vb-iphone img { max-height: 175px; object-fit: contain; border-radius: .6rem; }
+.vb-iphone fieldset { display: grid; gap: .4rem; border: 1px solid var(--edge); padding: .6rem; border-radius: .6rem; }
 .vb-iphone fieldset label { display: flex; align-items: center; }
-.vb-iphone fieldset input[type=checkbox] { width: 1.2rem; min-height: 1.5rem; }
+.vb-iphone fieldset input[type=checkbox] { width: 1.25rem; min-height: 1.5rem; }
 .vb-iphone-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
 .vb-iphone-products { max-height: 14rem; overflow: auto; }

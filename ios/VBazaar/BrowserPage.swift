@@ -1,45 +1,116 @@
 import SwiftUI
+import UIKit
 import WebKit
+
+enum BrowserPurpose {
+    case orders, owner, tour
+
+    var symbol: String {
+        switch self {
+        case .orders: "bag"
+        case .owner: "storefront"
+        case .tour: "figure.walk"
+        }
+    }
+
+    func failure(_ status: Int?) -> (String, String) {
+        switch (self, status) {
+        case (.orders, 404):
+            ("Orders are offline", "The order service is being set up. Your pastry selections are saved on this iPhone.")
+        case (.owner, 404):
+            ("My Shop is offline", "The shop dashboard is being set up. Return here to sign in when it’s ready.")
+        case (.orders, _):
+            ("Couldn’t load orders", "Check your connection and try again. Your pastry selections are saved on this iPhone.")
+        case (.owner, _):
+            ("Couldn’t open My Shop", "Check your connection and try again.")
+        case (.tour, _):
+            ("Couldn’t open the tour", "Check your connection and try again.")
+        }
+    }
+}
+
+private enum BrowserPhase: Equatable {
+    case loading, ready, failed(Int?)
+}
 
 struct SiteScreen: View {
     let title: String
     let path: String
+    let purpose: BrowserPurpose
+    let explore: () -> Void
 
     var body: some View {
         NavigationStack {
-            BrowserPage(url: Site.url(path)).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            BrowserPage(url: Site.url(path), purpose: purpose, explore: explore)
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(BazaarPalette.paper, for: .navigationBar, .tabBar)
+                .toolbarBackground(.visible, for: .navigationBar, .tabBar)
         }
     }
 }
 
 struct BrowserPage: View {
     let url: URL
-    @State private var failed = false
+    let purpose: BrowserPurpose
+    var explore: (() -> Void)? = nil
+    @State private var phase: BrowserPhase = .loading
     @State private var retry = UUID()
 
     var body: some View {
-        WebPage(url: url, failed: $failed)
+        WebPage(url: url, phase: $phase)
             .id(retry)
             .overlay {
-                if failed {
-                    ContentUnavailableView {
-                        Label("This page is unavailable", systemImage: "wifi.exclamationmark")
-                    } description: {
-                        Text("Check your connection and try again.")
-                    } actions: {
-                        Button("Try Again") { failed = false; retry = UUID() }.buttonStyle(.borderedProminent)
-                    }.background(.background)
+                switch phase {
+                case .loading:
+                    ProgressView().tint(BazaarPalette.accent)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(BazaarPalette.paper)
+                case .failed(let status):
+                    failurePanel(status)
+                case .ready:
+                    EmptyView()
                 }
             }
-            .onChange(of: url) { _, _ in failed = false }
+            .background(BazaarPalette.paper)
+            .onChange(of: url) { _, _ in phase = .loading }
+    }
+
+    private func failurePanel(_ status: Int?) -> some View {
+        let (title, detail) = purpose.failure(status)
+        return ScrollView {
+            VStack(spacing: 15) {
+                Image(systemName: purpose.symbol)
+                    .font(.system(size: 25, weight: .medium))
+                    .foregroundStyle(BazaarPalette.accent)
+                    .frame(width: 60, height: 60)
+                    .background(BazaarPalette.softGreen, in: .circle)
+                    .accessibilityHidden(true)
+                Text(title).font(.system(.title2, design: .serif, weight: .semibold))
+                    .foregroundStyle(BazaarPalette.ink).accessibilityAddTraits(.isHeader)
+                Text(detail).font(.subheadline).foregroundStyle(BazaarPalette.muted)
+                Button("Try again") { phase = .loading; retry = UUID() }
+                    .buttonStyle(.borderedProminent)
+                if let explore { Button("Explore bakeries", action: explore) }
+            }
+            .multilineTextAlignment(.center)
+            .padding(23)
+            .frame(maxWidth: 395)
+            .background(BazaarPalette.surface, in: .rect(cornerRadius: 20))
+            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(BazaarPalette.border) }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 46)
+            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(BazaarPalette.paper)
     }
 }
 
 private struct WebPage: UIViewRepresentable {
     let url: URL
-    @Binding var failed: Bool
+    @Binding var phase: BrowserPhase
 
-    func makeCoordinator() -> Coordinator { Coordinator(failed: $failed) }
+    func makeCoordinator() -> Coordinator { Coordinator(phase: $phase) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -49,6 +120,8 @@ private struct WebPage: UIViewRepresentable {
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
+        view.isOpaque = false
+        view.backgroundColor = .clear
         return view
     }
 
@@ -59,10 +132,10 @@ private struct WebPage: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        @Binding private var failed: Bool
+        @Binding private var phase: BrowserPhase
         var requested: URL?
 
-        init(failed: Binding<Bool>) { _failed = failed }
+        init(phase: Binding<BrowserPhase>) { _phase = phase }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -85,19 +158,25 @@ private struct WebPage: UIViewRepresentable {
                      decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
             if navigationResponse.isForMainFrame,
                let response = navigationResponse.response as? HTTPURLResponse, response.statusCode >= 400 {
-                failed = true
+                phase = .failed(response.statusCode)
+                decisionHandler(.cancel)
+                return
             }
             decisionHandler(.allow)
         }
 
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { phase = .loading }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { phase = .ready }
+
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            if (error as NSError).code != NSURLErrorCancelled { failed = true }
+            if (error as NSError).code != NSURLErrorCancelled { phase = .failed(nil) }
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            if (error as NSError).code != NSURLErrorCancelled { failed = true }
+            if (error as NSError).code != NSURLErrorCancelled { phase = .failed(nil) }
         }
 
-        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { failed = true }
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { phase = .failed(nil) }
     }
 }
