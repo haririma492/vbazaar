@@ -67,7 +67,7 @@ struct PastryResult: Identifiable {
     var id: String { "\(bakery.slug):\(pastry.id)" }
 }
 
-struct Tour: Identifiable {
+struct Tour: Identifiable, Hashable {
     let bakery: Bakery
     let path: String
     let title: String
@@ -92,7 +92,7 @@ struct BazaarHome: View {
     private enum Tab: Hashable { case explore, orders, owner }
     @State private var tab: Tab = .explore
     @State private var bakeries = Bakery.featured
-    @State private var tour: Tour?
+    @State private var explorePath = NavigationPath()
     @State private var orderShop = ""
     @State private var search = ""
     @State private var results: [PastryResult] = []
@@ -100,7 +100,7 @@ struct BazaarHome: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            NavigationStack {
+            NavigationStack(path: $explorePath) {
                 RastehView(bakeries: bakeries, search: $search, matches: matches, shopMatches: bakeries.filter { searchMatches(search, [$0.en, $0.fa]) }, loaded: loaded, openShelf: showShelf)
                 .refreshable { await loadShops() }
                 .toolbar(.hidden, for: .navigationBar)
@@ -108,8 +108,22 @@ struct BazaarHome: View {
                 .toolbarBackground(.visible, for: .tabBar)
                 .navigationDestination(for: Bakery.self) { bakery in
                     BakeryView(bakery: bakery, tour: { mode, path in
-                        tour = Tour(bakery: bakery, path: path, title: mode)
+                        explorePath.append(Tour(bakery: bakery, path: path, title: mode))
                     }, order: { openOrders(bakery) })
+                }
+                .navigationDestination(for: Tour.self) { route in
+                    BrowserPage(url: Site.url(route.path), purpose: .tour)
+                        .navigationTitle("\(route.bakery.en) · \(route.title)")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar(.visible, for: .navigationBar)
+                        .toolbar(.visible, for: .tabBar)
+                        .toolbarBackground(BazaarPalette.paper, for: .tabBar)
+                        .toolbarBackground(.visible, for: .tabBar)
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button("Order") { openOrders(route.bakery) }
+                            }
+                        }
                 }
             }.tabItem { Label("Explore", systemImage: "storefront") }.tag(Tab.explore)
 
@@ -120,21 +134,6 @@ struct BazaarHome: View {
         }
         .tint(BazaarPalette.accent)
         .task { await loadShops() }
-        .fullScreenCover(item: $tour) { route in
-            NavigationStack {
-                BrowserPage(url: Site.url(route.path), purpose: .tour)
-                    .navigationTitle("\(route.bakery.en) · \(route.title)")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Back") { tour = nil }
-                        }
-                        ToolbarItem(placement: .primaryAction) {
-                            Button("Order") { tour = nil; openOrders(route.bakery) }
-                        }
-                    }
-            }
-        }
     }
 
     private var matches: [PastryResult] {
@@ -151,7 +150,7 @@ struct BazaarHome: View {
         var path = URLComponents()
         path.path = result.bakery.path
         path.queryItems = [URLQueryItem(name: "shelf", value: result.shelf), URLQueryItem(name: "product", value: result.pastry.id)]
-        tour = Tour(bakery: result.bakery, path: path.string ?? result.bakery.path, title: "Free Tour")
+        explorePath.append(Tour(bakery: result.bakery, path: path.string ?? result.bakery.path, title: "Free Tour"))
     }
 
     private func loadShops() async {
