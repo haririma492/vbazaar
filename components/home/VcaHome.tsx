@@ -36,9 +36,10 @@ export default async function VcaHome({ lang }: { lang: Lang }) {
       <SiteHeader lang={lang} />
       <main>
         <div className="vb-logo">
-          {/* The bazaar's logo (owner, 2026-11-01): first thing on the page. */}
-          <img src="/media/brand/vbazaar-logo-v2-1000.webp" srcSet="/media/brand/vbazaar-logo-v2-1000.webp 1000w, /media/brand/vbazaar-logo-v2-2000.webp 2000w"
-            sizes="(max-width: 760px) 60vw, 468px" width={1000} height={734} fetchPriority="high"
+          <img className="vb-app-banner" src="/media/brand/vbazaar-app-download.png" width={1671} height={941} fetchPriority="high"
+            alt={lang === "fa" ? "دانلود برنامهٔ آیفون بازار مجازی از اپ استور" : "Download the VBazaar iPhone app from the App Store"} />
+          <img className="vb-home-photo" src="/media/brand/vbazaar-logo-v2-1000.webp" srcSet="/media/brand/vbazaar-logo-v2-1000.webp 1000w, /media/brand/vbazaar-logo-v2-2000.webp 2000w"
+            sizes="(max-width: 600px) min(240px, 54vw), min(328px, 31vw)" width={1000} height={734}
             alt={lang === "fa" ? "بازار مجازی تورنتو — vbazaar.app" : "Virtual Bazaar of Toronto — vbazaar.app"} />
         </div>
         <h1 className="vb-sr-only">{page.h1}</h1>
