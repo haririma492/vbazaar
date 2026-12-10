@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import WebKit
 
-enum BrowserPurpose {
+enum BrowserPurpose: Equatable {
     case orders, owner, tour
 
     var symbol: String {
@@ -58,7 +58,7 @@ struct BrowserPage: View {
     @State private var retry = UUID()
 
     var body: some View {
-        WebPage(url: url, phase: $phase, explore: explore)
+        WebPage(url: url, phase: $phase, purpose: purpose, explore: explore)
             .id(retry)
             .overlay {
                 switch phase {
@@ -109,9 +109,10 @@ struct BrowserPage: View {
 private struct WebPage: UIViewRepresentable {
     let url: URL
     @Binding var phase: BrowserPhase
+    let purpose: BrowserPurpose
     let explore: (() -> Void)?
 
-    func makeCoordinator() -> Coordinator { Coordinator(phase: $phase, explore: explore) }
+    func makeCoordinator() -> Coordinator { Coordinator(phase: $phase, purpose: purpose, explore: explore) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -136,10 +137,12 @@ private struct WebPage: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         @Binding private var phase: BrowserPhase
         var requested: URL?
+        let purpose: BrowserPurpose
         var explore: (() -> Void)?
 
-        init(phase: Binding<BrowserPhase>, explore: (() -> Void)?) {
+        init(phase: Binding<BrowserPhase>, purpose: BrowserPurpose, explore: (() -> Void)?) {
             _phase = phase
+            self.purpose = purpose
             self.explore = explore
         }
 
@@ -151,9 +154,21 @@ private struct WebPage: UIViewRepresentable {
             let isMainNavigation = navigationAction.targetFrame?.isMainFrame != false
             let homeHosts = [Site.origin.host, "vbazaar.app", "www.vbazaar.app"]
             if isMainNavigation, url.scheme == "https", homeHosts.contains(url.host),
-               url.path.isEmpty || url.path == "/", let explore {
+               url.path.isEmpty || url.path == "/" {
+                if purpose == .tour, let explore {
+                    decisionHandler(.cancel)
+                    DispatchQueue.main.async { explore() }
+                    return
+                }
+                // Account tabs must never display the public homepage, even after a redirect.
                 decisionHandler(.cancel)
-                DispatchQueue.main.async { explore() }
+                phase = .failed(nil)
+                return
+            }
+            if isMainNavigation, purpose != .tour, homeHosts.contains(url.host),
+               url.path != "/iphone" && url.path != "/iphone/" {
+                decisionHandler(.cancel)
+                phase = .failed(nil)
                 return
             }
             if url.host == Site.origin.host && url.scheme == Site.origin.scheme {
