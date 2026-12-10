@@ -152,8 +152,8 @@ private struct WebPage: UIViewRepresentable {
             // The web tours use the public bazaar URL as their return link.
             // Inside the iPhone app that means the native Explore root, not a web page.
             let isMainNavigation = navigationAction.targetFrame?.isMainFrame != false
-            let homeHosts = [Site.origin.host, "vbazaar.app", "www.vbazaar.app"]
-            if isMainNavigation, url.scheme == "https", homeHosts.contains(url.host),
+            let homeHosts: [String] = [Site.origin.host ?? "", "vbazaar.app", "www.vbazaar.app"]
+            if isMainNavigation, url.scheme == "https", homeHosts.contains(url.host ?? ""),
                url.path.isEmpty || url.path == "/" {
                 if purpose == .tour, let explore {
                     decisionHandler(.cancel)
@@ -165,7 +165,7 @@ private struct WebPage: UIViewRepresentable {
                 phase = .failed(nil)
                 return
             }
-            if isMainNavigation, purpose != .tour, homeHosts.contains(url.host),
+            if isMainNavigation, purpose != .tour, homeHosts.contains(url.host ?? ""),
                url.path != "/iphone" && url.path != "/iphone/" {
                 decisionHandler(.cancel)
                 phase = .failed(nil)
