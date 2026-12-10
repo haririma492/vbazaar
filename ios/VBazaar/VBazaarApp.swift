@@ -97,11 +97,12 @@ struct BazaarHome: View {
     @State private var search = ""
     @State private var results: [PastryResult] = []
     @State private var loaded = false
+    @State private var searchIncomplete = false
 
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack(path: $explorePath) {
-                RastehView(bakeries: bakeries, search: $search, matches: matches, shopMatches: bakeries.filter { searchMatches(search, [$0.en, $0.fa]) }, loaded: loaded, openShelf: showShelf)
+                RastehView(bakeries: bakeries, search: $search, matches: matches, shopMatches: bakeries.filter { searchMatches(search, [$0.en, $0.fa]) }, loaded: loaded, searchIncomplete: searchIncomplete, openShelf: showShelf)
                 .refreshable { await loadShops() }
                 .toolbar(.hidden, for: .navigationBar)
                 .toolbarBackground(BazaarPalette.paper, for: .tabBar)
@@ -154,14 +155,20 @@ struct BazaarHome: View {
     }
 
     private func loadShops() async {
+        loaded = false
         struct Response: Decodable { let shops: [Bakery] }
         if let response = try? await Site.get("/api/iphone/shops", as: Response.self), !response.shops.isEmpty {
             bakeries = response.shops
         }
         var collected: [PastryResult] = []
+        var failed = false
         for bakery in bakeries {
             struct Response: Decodable { let kit: ShelfKit }
-            guard let response = try? await Site.get("/api/kit/\(bakery.slug)", as: Response.self) else { continue }
+            guard let response = try? await Site.get("/api/kit/\(bakery.slug)", as: Response.self) else {
+                failed = true
+                collected.append(contentsOf: results.filter { $0.bakery.slug == bakery.slug })
+                continue
+            }
             var seen = Set<String>()
             for shelf in response.kit.shelves {
                 for pastry in shelf.sections.flatMap(\.products) where !pastry.name.isEmpty && seen.insert(pastry.id).inserted {
@@ -170,6 +177,7 @@ struct BazaarHome: View {
             }
         }
         results = collected
+        searchIncomplete = failed
         loaded = true
     }
 
