@@ -124,7 +124,6 @@
 .vb-app-banner img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 @media (max-width: 600px) {
-  .vb-main .vb-logo { flex-direction: column; }
-  .vb-main .vb-logo > :is(.vb-app-banner, .vb-home-photo) { width: min(168px, 42%); }
-  .vb-main .vb-home-photo { align-self: flex-end; }
+  .vb-main .vb-logo { gap: 12px; }
+  .vb-main .vb-logo > :is(.vb-app-banner, .vb-home-photo) { width: min(168px, 42%); min-width: 0; }
 }
