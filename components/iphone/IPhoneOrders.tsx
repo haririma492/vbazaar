@@ -26,6 +26,14 @@ function MessageText({ text }: { text: string }) {
 export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; initialShop?: string }) {
   const [shop, setShop] = useState<LaunchShop>(launchShop(initialShop ?? "")?.slug ?? "nuttime");
   const [session, setSession] = useState<OrdersResponse>({ orders: [] });
+  const [logos, setLogos] = useState<Record<string, string | null>>({});
+  useEffect(() => {
+    let active = true;
+    void request<{ shops: { slug: string; logo?: string | null }[] }>("/api/iphone/shops").then(({ shops }) => {
+      if (active) setLogos(Object.fromEntries(shops.map((s) => [s.slug, s.logo ?? null])));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [ownerSigned, setOwnerSigned] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -119,10 +127,14 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   }
 
   return <main className="vb-iphone" dir="ltr" lang="en">
-    <header className="vb-iphone-header"><h1>{owner ? "My Shop" : "Your orders"}</h1></header>
+    <header className="vb-iphone-header">
+      {logos[shop] && <img src={logos[shop]!} alt={`${selected.en} logo`} style={{ width: 96, height: 64, objectFit: "contain", background: "white", borderRadius: 8 }} />}
+      <h1>{owner ? selected.en : "Your orders"}</h1>
+      {owner && <p lang="fa" dir="rtl">{selected.fa} · فروشگاه من</p>}
+    </header>
     {error && <p role="alert" className="vb-iphone-error">{error}</p>}
     {!opened && <label>Bakery<select value={shop} onChange={(e) => changeShop(e.target.value as LaunchShop)}>
-      {launchShops.map((item) => <option key={item.slug} value={item.slug}>{item.en}</option>)}
+      {launchShops.map((item) => <option key={item.slug} value={item.slug}>{item.en} · {item.fa}</option>)}
     </select></label>}
     {loading && <p role="status">Loading…</p>}
 
