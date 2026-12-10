@@ -18,6 +18,14 @@ function phoneNumber(text: string) {
   return /^\d{10}$/.test(n) ? `+1${n}` : n.startsWith("+") ? n : `+${n}`;
 }
 
+function ProductThumbnail({ src }: { src?: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  return <span className="vb-iphone-thumb" aria-hidden="true">
+    {src && !failed ? <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span>—</span>}
+  </span>;
+}
+
 function MessageText({ text }: { text: string }) {
   return <>{text.split(/(https:\/\/[^\s<>]+)/g).map((part, i) => part.startsWith("https://")
     ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)}</>;
@@ -96,6 +104,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   function changeShop(slug: LaunchShop) {
     refreshSequence.current++;
     setShop(slug);
+    setPassword("");
     setOrderId(null);
     setDraft("");
     setDetails("");
@@ -103,7 +112,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   }
 
   async function placeOrder() {
-    const items = picked.map((line) => ({ label: line.label, detail: line.sub, quantity: line.qty }));
+    const items = picked.map((line) => ({ label: line.label, detail: line.sub, quantity: line.qty, imageUrl: line.imageUrl && (/^\/(?![\/\\])/.test(line.imageUrl) || /^https:\/\//i.test(line.imageUrl)) ? line.imageUrl : undefined }));
     const order = { action: "order", shop, items, fulfillment, details };
     const signature = JSON.stringify(order);
     if (submission.current?.signature !== signature) submission.current = { signature, id: crypto.randomUUID() };
@@ -151,7 +160,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <h2>Order from {selected.en}</h2>
       {picked.length ? <>
         <ul className="vb-iphone-list">{picked.map((line) => <li key={line.id}>
-          <span>{line.label}{line.sub && <small>{line.sub}</small>}</span>
+          <ProductThumbnail src={line.imageUrl} /><span>{line.label}{line.sub && <small>{line.sub}</small>}</span>
           <label className="vb-iphone-quantity">Qty <input type="number" aria-label={`Quantity for ${line.label}`} min={1} max={99} value={line.qty} onChange={(e) => basket.setQty(line.id, Number(e.target.value) || 1)} /></label>
           <button type="button" className="secondary" onClick={() => basket.setQty(line.id, 0)}>Remove</button>
         </li>)}</ul>
@@ -190,8 +199,8 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <h2>{owner ? `${selected.en} orders` : "Order conversations"}</h2>
       {session.orders.length ? <ul className="vb-iphone-list">{session.orders.map((order) => <li key={order.id}>
         <button className="secondary vb-iphone-order-link" onClick={() => { setOrderId(order.id); setDraft(""); }}>
-          {owner ? order.items[0]?.label || "Order" : launchShop(order.shop)?.en} · {order.fulfillment} · #{order.id.slice(0, 8)}
-          <small>{new Date(order.createdAt).toLocaleString()} · {order.messages.length} messages</small>
+          <span className="vb-iphone-order-summary"><ProductThumbnail src={order.items[0]?.imageUrl} /><span>{owner ? order.items[0]?.label || "Order" : launchShop(order.shop)?.en} · {order.fulfillment} · #{order.id.slice(0, 8)}
+          <small>{new Date(order.createdAt).toLocaleString()} · {order.messages.length} messages</small></span></span>
         </button>
       </li>)}</ul> : <p>No orders yet.</p>}
     </section>}
@@ -200,7 +209,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <button className="secondary" onClick={() => { setOrderId(null); setDraft(""); }}>Back to orders</button>
       <h2>{launchShop(opened.shop)?.en} · #{opened.id.slice(0, 8)}</h2>
       <p>{opened.fulfillment === "pickup" ? "Pickup" : "Delivery"}{opened.details ? ` · ${opened.details}` : ""}</p>
-      <ul>{opened.items.map((item, i) => <li key={i}>{item.quantity} × {item.label}{item.detail ? ` · ${item.detail}` : ""}</li>)}</ul>
+      <ul className="vb-iphone-list">{opened.items.map((item, i) => <li key={i}><ProductThumbnail src={item.imageUrl} /><span>{item.quantity} × {item.label}{item.detail && <small>{item.detail}</small>}</span></li>)}</ul>
       <h3>Order chat</h3>
       <ol className="vb-iphone-messages" aria-live="polite">{opened.messages.map((message) => <li key={message.id} data-outgoing={message.author === (owner ? "shop" : "shopper")}>
         <small>{message.author === "shop" ? launchShop(opened.shop)?.en : "Shopper"} · {new Date(message.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small>
