@@ -378,16 +378,14 @@ function RadioSound({ ch, audioKeys, srcOf, specials, place, label }: {
   useEffect(() => { setPhone(window.matchMedia?.("(pointer: coarse)").matches ?? false); }, []);
   const [fb, setFb] = useState<RadioFile | null>(null);
   const liveYoutube = now?.kind === "youtube";
-  // Only the main broadcast carries its playlist: another channel on a phone has no file programmes to stand in
-  // (below: the store's own tracks, else the main broadcast, play in its place).
-  const main = ch === MAIN_CHANNEL;
+  // Ask for a playable file from the selected channel; never substitute a different channel here.
   useEffect(() => {
-    if (!main || !phone || !liveYoutube) { setFb(null); return; }
+    if (!phone || !liveYoutube) { setFb(null); return; }
     if (fb) return;
     let gone = false;
     void fetch(`/api/radio?ch=${ch}&file=1`, { cache: "no-store" }).then((r) => r.json()).then((j: { file?: RadioFile | null }) => { if (!gone) setFb(j.file ?? null); }).catch(() => undefined);
     return () => { gone = true; };
-  }, [main, phone, liveYoutube, fb, ch]);
+  }, [phone, liveYoutube, fb, ch]);
   const nextFb = useCallback(() => {
     const after = fb?.itemIndex;
     void fetch(`/api/radio?ch=${ch}&file=1${after !== undefined ? `&after=${after}` : ""}`, { cache: "no-store" })
