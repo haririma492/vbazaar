@@ -12,7 +12,7 @@ import "./iphone.css";
 type Order = Omit<ShopOrder, "shopper">;
 type OrdersResponse = { shopper?: { lastFour: string } | null; orders: Order[] };
 
-const api = "/api/iphone/orders";
+const reviewApi = "/api/iphone/review";
 
 function phoneNumber(text: string) {
   const n = text.trim().replace(/[\s().-]/g, "");
@@ -32,7 +32,10 @@ function MessageText({ text }: { text: string }) {
     ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)}</>;
 }
 
-export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; initialShop?: string }) {
+export default function IPhoneOrders({ owner, initialShop, reviewing, reviewEnabled }: {
+  owner: boolean; initialShop?: string; reviewing: boolean; reviewEnabled: boolean;
+}) {
+  const api = reviewing ? reviewApi : "/api/iphone/orders";
   const [shop, setShop] = useState<LaunchShop>(launchShop(initialShop ?? "")?.slug ?? "nuttime");
   const [session, setSession] = useState<OrdersResponse>({ orders: [] });
   const [logos, setLogos] = useState<Record<string, string | null>>({});
@@ -84,14 +87,16 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       if (owner) setOwnerSigned(true);
     } catch (error) {
       if (sequence !== refreshSequence.current) return;
-      if (owner && (error as Error).message === "Shop sign-in required.") {
+      if (reviewing && (error as Error).message === "App Review sign-in required.") {
+        window.location.replace("/iphone?view=review");
+      } else if (owner && (error as Error).message === "Shop sign-in required.") {
         setOwnerSigned(false);
         setSession({ orders: [] });
       } else if (interactive) setError((error as Error).message);
     } finally {
       if (sequence === refreshSequence.current) setLoading(false);
     }
-  }, [owner, shop]);
+  }, [api, owner, reviewing, shop]);
 
   useEffect(() => {
     void refresh(true);
@@ -123,11 +128,14 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
 
   async function placeOrder() {
     const items = picked.map((line) => ({ label: line.label, detail: line.sub, quantity: line.qty, imageUrl: line.imageUrl && !line.imageUrl.includes("\\") && (/^\/(?![\/\\])/.test(line.imageUrl) || /^https:\/\//i.test(line.imageUrl)) ? line.imageUrl : undefined }));
+    if (reviewing && items.length === 0) {
+      items.push({ label: "Sample pastry box", quantity: 1, detail: undefined, imageUrl: undefined });
+    }
     const order = { action: "order", shop, items, fulfillment, details };
     const signature = JSON.stringify(order);
     if (submission.current?.signature !== signature) submission.current = { signature, id: crypto.randomUUID() };
     const result = await request<{ id: string }>(api, { ...order, id: submission.current.id });
-    for (const line of picked) basket.setQty(line.id, 0);
+    if (!reviewing) for (const line of picked) basket.setQty(line.id, 0);
     submission.current = undefined;
     setDetails("");
     setOrderId(result.id);
@@ -153,6 +161,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <h1>{owner ? selected.en : "Your orders"}</h1>
       {owner && <p lang="fa" dir="rtl">{selected.fa} · فروشگاه من</p>}
     </header>
+    {reviewing && <p role="status">App Review demo. Orders and edits use sample data.</p>}
     {error && <p role="alert" className="vb-iphone-error">{error}</p>}
     {!opened && <label>Bakery<select value={shop} onChange={(e) => changeShop(e.target.value as LaunchShop)}>
       {launchShops.map((item) => <option key={item.slug} value={item.slug}>{item.en} · {item.fa}</option>)}
@@ -174,7 +183,8 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
     </section>}
     {!owner && !opened && <section>
       <h2>Order from {selected.en}</h2>
-      {picked.length ? <>
+      {picked.length || reviewing ? <>
+        {reviewing && picked.length === 0 && <p>Sample pastry box · 1</p>}
         <ul className="vb-iphone-list">{picked.map((line) => <li key={line.id}>
           <ProductThumbnail src={line.imageUrl} /><span>{line.label}{line.sub && <small>{line.sub}</small>}</span>
           <label className="vb-iphone-quantity">Qty <input type="number" aria-label={`Quantity for ${line.label}`} min={1} max={99} value={line.qty} onChange={(e) => basket.setQty(line.id, Number(e.target.value) || 1)} /></label>
@@ -238,17 +248,17 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
     </section>}
 
     {ownerSigned && !opened && <>
-      <ShopMaintenance key={shop} shop={shop} />
-      <button className="secondary" disabled={busy} onClick={() => act(null, async () => {
+      <ShopMaintenance key={shop} shop={shop} reviewing={reviewing} />
+      {!reviewing && <button className="secondary" disabled={busy} onClick={() => act(null, async () => {
         await fetch(`/api/stores/${shop}/login`, { method: "DELETE" });
         await refresh(true);
-      })}>Sign out of {selected.en}</button>
+      })}>Sign out of {selected.en}</button>}
     </>}
 
     {!owner && session.shopper && !opened && <section className="vb-iphone-account">
       <h2>Account</h2>
       <p>Signed in with number ending in {session.shopper.lastFour}.</p>
-      <button className="secondary" disabled={busy} onClick={() => act(null, async () => { await request(api, { action: "signOut" }); await refresh(true); })}>Sign out</button>
+      {!reviewing && <button className="secondary" disabled={busy} onClick={() => act(null, async () => { await request(api, { action: "signOut" }); await refresh(true); })}>Sign out</button>}
       <button type="button" className="secondary" aria-expanded={accountSettings} aria-controls="shopper-account-settings" disabled={busy}
         onClick={() => { setAccountSettings(!accountSettings); setConfirmDeletion(false); }}>Account settings</button>
       {accountSettings && <div id="shopper-account-settings" className="vb-iphone-account-settings">
@@ -259,6 +269,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
           <button type="button" className="secondary" disabled={busy} onClick={() => setConfirmDeletion(false)}>Cancel</button>
           <button type="button" className="danger" disabled={busy} onClick={() => act(null, async () => {
             await request(api, { action: "deleteAccount" });
+            if (reviewing) { window.location.replace("/iphone?view=review"); return; }
             setConfirmDeletion(false);
             setAccountSettings(false);
             await refresh(true);
@@ -266,5 +277,13 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
         </div> : <button type="button" className="vb-iphone-delete-link" disabled={busy} onClick={() => setConfirmDeletion(true)}>Delete account</button>}
       </div>}
     </section>}
+    <footer className="vb-iphone-footer">
+      <a href="/iphone?view=privacy">Privacy Policy</a>
+      {reviewEnabled && !reviewing && <a href="/iphone?view=review">App Review access</a>}
+      {reviewing && <button type="button" className="secondary" disabled={busy} onClick={() => act(null, async () => {
+        await request(reviewApi, { action: "signOut" });
+        window.location.replace(owner ? "/iphone?view=owner" : "/iphone");
+      })}>Exit App Review demo</button>}
+    </footer>
   </main>;
 }

@@ -28,7 +28,7 @@ async function jpeg(file: File): Promise<Blob> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export default function ShopMaintenance({ shop }: { shop: LaunchShop }) {
+export default function ShopMaintenance({ shop, reviewing }: { shop: LaunchShop; reviewing: boolean }) {
   const [tab, setTab] = useState<"products" | "shelves" | "tour">("products");
   const [catalogue, setCatalogue] = useState<Catalogue>({ products: [], shelves: [] });
   const [productNumber, setProductNumber] = useState(0);
@@ -46,8 +46,8 @@ export default function ShopMaintenance({ shop }: { shop: LaunchShop }) {
   const [error, setError] = useState("");
   const product = catalogue.products.find((item) => item.n === productNumber);
   const shelf = catalogue.shelves.find((item) => item.id === shelfId);
-  const ownerApi = `/api/stores/${shop}`;
-  const mobileApi = `/api/iphone/shop/${shop}`;
+  const mobileApi = reviewing ? `/api/iphone/review?section=catalogue&shop=${shop}` : `/api/iphone/shop/${shop}`;
+  const ownerApi = reviewing ? mobileApi : `/api/stores/${shop}`;
 
   const load = useCallback(async () => { setCatalogue(await request<Catalogue>(mobileApi)); }, [mobileApi]);
   useEffect(() => { void load().catch((error) => setError(error.message)); }, [load]);
@@ -138,7 +138,7 @@ export default function ShopMaintenance({ shop }: { shop: LaunchShop }) {
     {tab === "tour" && <form onSubmit={(event) => submit(event, async () => {
       await request(ownerApi, { action: "message", text: `Tour update requested: ${tour.trim()}` });
       setTour("");
-    }, "Request sent to the VBazaar team.")}>
+    }, reviewing ? "Demo tour request saved." : "Request sent to the VBazaar team.")}>
       <label>What changed in the shop?<textarea required maxLength={440} value={tour} onChange={(e) => setTour(e.target.value)} /></label>
       <button disabled={busy || !tour.trim()}>Request tour update</button>
     </form>}

@@ -63,3 +63,5 @@ html:has(.vb-iphone) body { background: #f8f3e9; }
 
 .vb-iphone-account-settings { border-top: 1px solid var(--edge); margin-top: .8rem; padding-top: .25rem; }
 .vb-iphone button.vb-iphone-delete-link { background: transparent; color: #8d292b; padding-inline: .25rem; text-decoration: underline; text-underline-offset: .2em; font-weight: 500; }
+
+.vb-iphone-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; padding: .9rem .25rem; font-size: .9rem; }
