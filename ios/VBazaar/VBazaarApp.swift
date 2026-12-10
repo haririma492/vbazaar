@@ -133,7 +133,8 @@ struct BazaarHome: View {
 
             SiteScreen(title: "Orders", path: "/iphone?shop=\(orderShop)", purpose: .orders) { returnToExplore() }
                 .tabItem { Label("Orders", systemImage: "bag") }.tag(Tab.orders)
-            SiteScreen(title: "My Shop", path: "/iphone?view=owner", purpose: .owner) { tab = .explore }
+            SiteScreen(title: "My Shop", path: "/iphone?view=owner", purpose: .owner) { returnToExplore() }
+                .id(tab == .owner)
                 .tabItem { Label("My Shop", systemImage: "storefront.circle") }.tag(Tab.owner)
         }
         .tint(BazaarPalette.accent)
