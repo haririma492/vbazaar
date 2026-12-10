@@ -113,7 +113,7 @@ struct BazaarHome: View {
                     }, order: { openOrders(bakery) })
                 }
                 .navigationDestination(for: Tour.self) { route in
-                    BrowserPage(url: Site.url(route.path), purpose: .tour)
+                    BrowserPage(url: Site.url(route.path), purpose: .tour, explore: returnToExplore)
                         .navigationTitle("\(route.bakery.en) · \(route.title)")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar(.visible, for: .navigationBar)
@@ -121,6 +121,9 @@ struct BazaarHome: View {
                         .toolbarBackground(BazaarPalette.paper, for: .tabBar)
                         .toolbarBackground(.visible, for: .tabBar)
                         .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Home", systemImage: "house", action: returnToExplore)
+                            }
                             ToolbarItem(placement: .primaryAction) {
                                 Button("Order") { openOrders(route.bakery) }
                             }
@@ -128,9 +131,10 @@ struct BazaarHome: View {
                 }
             }.tabItem { Label("Explore", systemImage: "storefront") }.tag(Tab.explore)
 
-            SiteScreen(title: "Orders", path: "/iphone?shop=\(orderShop)", purpose: .orders) { tab = .explore }
+            SiteScreen(title: "Orders", path: "/iphone?shop=\(orderShop)", purpose: .orders) { returnToExplore() }
                 .tabItem { Label("Orders", systemImage: "bag") }.tag(Tab.orders)
-            SiteScreen(title: "My Shop", path: "/iphone?view=owner", purpose: .owner) { tab = .explore }
+            SiteScreen(title: "My Shop", path: "/iphone?view=owner", purpose: .owner) { returnToExplore() }
+                .id(tab == .owner)
                 .tabItem { Label("My Shop", systemImage: "storefront.circle") }.tag(Tab.owner)
         }
         .tint(BazaarPalette.accent)
@@ -143,6 +147,12 @@ struct BazaarHome: View {
         return results.filter {
             searchMatches(term, [$0.pastry.en, $0.pastry.fa])
         }
+    }
+
+    private func returnToExplore() {
+        explorePath = NavigationPath()
+        search = ""
+        tab = .explore
     }
 
     private func openOrders(_ bakery: Bakery) { orderShop = bakery.slug; tab = .orders }

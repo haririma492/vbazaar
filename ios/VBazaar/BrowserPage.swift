@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import WebKit
 
-enum BrowserPurpose {
+enum BrowserPurpose: Equatable {
     case orders, owner, tour
 
     var symbol: String {
@@ -58,7 +58,7 @@ struct BrowserPage: View {
     @State private var retry = UUID()
 
     var body: some View {
-        WebPage(url: url, phase: $phase)
+        WebPage(url: url, phase: $phase, purpose: purpose, explore: explore)
             .id(retry)
             .overlay {
                 switch phase {
@@ -109,8 +109,10 @@ struct BrowserPage: View {
 private struct WebPage: UIViewRepresentable {
     let url: URL
     @Binding var phase: BrowserPhase
+    let purpose: BrowserPurpose
+    let explore: (() -> Void)?
 
-    func makeCoordinator() -> Coordinator { Coordinator(phase: $phase) }
+    func makeCoordinator() -> Coordinator { Coordinator(phase: $phase, purpose: purpose, explore: explore) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -126,6 +128,7 @@ private struct WebPage: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {
+        context.coordinator.explore = explore
         guard context.coordinator.requested != url else { return }
         context.coordinator.requested = url
         view.load(URLRequest(url: url))
@@ -134,12 +137,40 @@ private struct WebPage: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         @Binding private var phase: BrowserPhase
         var requested: URL?
+        let purpose: BrowserPurpose
+        var explore: (() -> Void)?
 
-        init(phase: Binding<BrowserPhase>) { _phase = phase }
+        init(phase: Binding<BrowserPhase>, purpose: BrowserPurpose, explore: (() -> Void)?) {
+            _phase = phase
+            self.purpose = purpose
+            self.explore = explore
+        }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
+            // The web tours use the public bazaar URL as their return link.
+            // Inside the iPhone app that means the native Explore root, not a web page.
+            let isMainNavigation = navigationAction.targetFrame?.isMainFrame != false
+            let homeHosts = [Site.origin.host, "vbazaar.app", "www.vbazaar.app"]
+            if isMainNavigation, url.scheme == "https", homeHosts.contains(url.host),
+               url.path.isEmpty || url.path == "/" {
+                if purpose == .tour, let explore {
+                    decisionHandler(.cancel)
+                    DispatchQueue.main.async { explore() }
+                    return
+                }
+                // Account tabs must never display the public homepage, even after a redirect.
+                decisionHandler(.cancel)
+                phase = .failed(nil)
+                return
+            }
+            if isMainNavigation, purpose != .tour, homeHosts.contains(url.host),
+               url.path != "/iphone" && url.path != "/iphone/" {
+                decisionHandler(.cancel)
+                phase = .failed(nil)
+                return
+            }
             if url.host == Site.origin.host && url.scheme == Site.origin.scheme {
                 if navigationAction.targetFrame == nil {
                     webView.load(navigationAction.request)
