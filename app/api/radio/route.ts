@@ -1,7 +1,7 @@
 // GET /api/radio — nikoo.tv for a walk's music (`Walk.radio`, `lib/radio.ts`, `lib/radioServer.ts`). Read here
 // rather than in the browser: nikoo.tv sends no CORS headers, and one cached read serves every shopper.
 //   ?ch=<id>            what that channel airs this minute (`main` or 4: the main broadcast; else nikoo.tv's id).
-//       &file=1&after=n  (main only, a phone) also its next FILE programme after item `n` (`nextFileProgramme`).
+//       &file=1&after=n  (a phone) also its next FILE programme after item `n` (`nextFileProgramme`).
 //   ?m=<member>&c=<id>  the tracks of a category (`cat-…`) or group (`grp-…`) of Iranian Music / World Music.
 //   ?catalogue=1        the channels and categories nikoo.tv has, for the store page's music card.
 // Public; nothing private.
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
   const radio = raw.reason ? { ...readChannelState(ch, null, raw.at), reason: raw.reason } : readChannelState(ch, raw.json, raw.at);
   const afterRaw = q.get("after");
   const after = afterRaw !== null && /^\d{1,6}$/.test(afterRaw) ? Number(afterRaw) : null;
-  const file = q.get("file") === "1" && !raw.reason && ch === MAIN_CHANNEL ? nextFileProgramme(raw.json, after) : null;
+  const file = q.get("file") === "1" && !raw.reason ? nextFileProgramme(raw.json, after) : null;
   // `at` travels with the reading, so the browser adds its own elapsed time: a cached answer is never behind.
   return NextResponse.json({ ok: true, radio, file, serverTime: Date.now() }, { headers: NO_STORE });
 }
