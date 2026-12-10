@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_WALK_AUDIO_BYTES, audioTypeOf } from "@/lib/splats/keys";
 import { setAudio, walkOf, type Walks } from "@/lib/splats/walks";
 import { readAdminToken } from "@/lib/admin/useAdminMode";
-import { MAIN_CHANNEL, positionAt, radioSourceOf, sourceQuery, type RadioFile, type RadioNow, type RadioSource, type RadioTrack } from "@/lib/radio";
+import { positionAt, radioSourceOf, sourceQuery, type RadioFile, type RadioNow, type RadioSource, type RadioTrack } from "@/lib/radio";
 
 const MUTE_KEY = "walk-sound";
 
@@ -40,17 +40,6 @@ function readOn(): boolean {
  *  shopper's own setting (`vb.walk.volume`) still wins. */
 const WALK_MUSIC_VOLUME = 0.2;
 
-/**
- * A PHONE PLAYS ONE CHANNEL IN THE TOURS (owner, 2026-11-18: "on free tour and shelf tour on mobile … put the music in the
- * channel of French and Italian … do not bring videos, do not bring iframe from YouTube there … do not allow users to change
- * the channel … remove the small YouTube window"). The tours give a phone nikoo.tv's channel 4 (نغمه‌های نوستالژیک فرانسه و
- * ایتالیا) and show no picker; a phone never gets a YouTube window. Computers keep the picker and the hidden player.
- */
-export function usePhoneOneChannel(): boolean {
-  const [phone, setPhone] = useState(false);
-  useEffect(() => { setPhone(window.matchMedia?.("(pointer: coarse)").matches ?? false); }, []);
-  return phone;
-}
 
 export const soundOn = () => typeof window !== "undefined" && readOn();
 /** The shopper chose music (a channel from the dropdown): sound on, for this pick and after. */
@@ -378,16 +367,14 @@ function RadioSound({ ch, audioKeys, srcOf, specials, place, label }: {
   useEffect(() => { setPhone(window.matchMedia?.("(pointer: coarse)").matches ?? false); }, []);
   const [fb, setFb] = useState<RadioFile | null>(null);
   const liveYoutube = now?.kind === "youtube";
-  // Only the main broadcast carries its playlist: another channel on a phone has no file programmes to stand in
-  // (below: the store's own tracks, else the main broadcast, play in its place).
-  const main = ch === MAIN_CHANNEL;
+  // Ask for a playable file from the selected channel; never substitute a different channel here.
   useEffect(() => {
-    if (!main || !phone || !liveYoutube) { setFb(null); return; }
+    if (!phone || !liveYoutube) { setFb(null); return; }
     if (fb) return;
     let gone = false;
     void fetch(`/api/radio?ch=${ch}&file=1`, { cache: "no-store" }).then((r) => r.json()).then((j: { file?: RadioFile | null }) => { if (!gone) setFb(j.file ?? null); }).catch(() => undefined);
     return () => { gone = true; };
-  }, [main, phone, liveYoutube, fb, ch]);
+  }, [phone, liveYoutube, fb, ch]);
   const nextFb = useCallback(() => {
     const after = fb?.itemIndex;
     void fetch(`/api/radio?ch=${ch}&file=1${after !== undefined ? `&after=${after}` : ""}`, { cache: "no-store" })
@@ -472,7 +459,7 @@ function RadioSound({ ch, audioKeys, srcOf, specials, place, label }: {
   else if (ytStart.current?.key !== startKey && now) ytStart.current = { key: startKey, sec: Math.floor(positionAt(now, Date.now())) };
 
   // Nothing playable this minute (a live stream, nikoo.tv unreachable): the store's own tracks.
-  if (now && now.kind === "none") return <TrackSound audioKeys={audioKeys} srcOf={srcOf} specials={specials} place={place} />;
+  if (now && (now.kind === "none" || (phone && liveYoutube && !fb))) return <span role="status" className={`absolute ${place} z-20 rounded bg-black/70 p-2 text-xs text-white`}>Music unavailable · موسیقی در دسترس نیست</span>;
   // A computer only: the hidden player for a YouTube programme. A phone never gets a YouTube window (owner, 2026-11-18).
   const yt = !phone && now?.kind === "youtube" && now.youtubeId ? now : null;
 
@@ -516,11 +503,6 @@ function RadioSound({ ch, audioKeys, srcOf, specials, place, label }: {
 }
 
 
-/** What plays when the choice cannot: the store's own tracks, else nikoo.tv's main broadcast (which has files a phone plays). */
-function Standby({ audioKeys, srcOf, specials, place, label }: { audioKeys: string[]; srcOf: (key: string) => Promise<string | null>; specials: boolean; place: string; label: boolean }) {
-  if (audioKeys.length) return <TrackSound audioKeys={audioKeys} srcOf={srcOf} specials={specials} place={place} />;
-  return <RadioSound ch={MAIN_CHANNEL} audioKeys={audioKeys} srcOf={srcOf} specials={specials} place={place} label={label} />;
-}
 
 /**
  * A CATEGORY OF NIKOO.TV'S MUSIC IN THE WALK (owner, 2026-11-13: "from any category in World Music or in Iranian
@@ -655,7 +637,7 @@ function ListSound({ source, audioKeys, srcOf, specials, place, label }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showYt, ytId, pos.turn]);
 
-  if (tracks && (!n || dead)) return <Standby audioKeys={audioKeys} srcOf={srcOf} specials={specials} place={place} label={label} />;
+  if (tracks && (!n || dead)) return <span role="status" className={`absolute ${place} z-20 rounded bg-black/70 p-2 text-xs text-white`}>Music unavailable · موسیقی در دسترس نیست</span>;
 
   const toggle = () => {
     const turnOn = !on;
