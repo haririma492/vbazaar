@@ -46,6 +46,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [accountSettings, setAccountSettings] = useState(false);
   const [confirmDeletion, setConfirmDeletion] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -60,6 +61,9 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   const outbox = useRef<{ signature: string; id: string }>();
   const basket = useBasket();
   const selected = launchShop(shop)!;
+  useEffect(() => {
+    if (!session.shopper || owner) { setAccountSettings(false); setConfirmDeletion(false); }
+  }, [session.shopper?.lastFour, owner]);
   useEffect(() => {
     const next = launchShop(initialShop ?? "")?.slug;
     if (next) setShop(next);
@@ -237,15 +241,22 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <h2>Account</h2>
       <p>Signed in with number ending in {session.shopper.lastFour}.</p>
       <button className="secondary" disabled={busy} onClick={() => act(null, async () => { await request(api, { action: "signOut" }); await refresh(true); })}>Sign out</button>
-      {confirmDeletion ? <div className="vb-iphone-delete">
-        <p>Delete your VBazaar account, order requests, and chats?</p>
-        <button className="secondary" onClick={() => setConfirmDeletion(false)}>Cancel</button>
-        <button className="danger" disabled={busy} onClick={() => act(null, async () => {
-          await request(api, { action: "deleteAccount" });
-          setConfirmDeletion(false);
-          await refresh(true);
-        })}>Delete permanently</button>
-      </div> : <button className="secondary" disabled={busy} onClick={() => setConfirmDeletion(true)}>Delete account</button>}
+      <button type="button" className="secondary" aria-expanded={accountSettings} aria-controls="shopper-account-settings" disabled={busy}
+        onClick={() => { setAccountSettings(!accountSettings); setConfirmDeletion(false); }}>Account settings</button>
+      {accountSettings && <div id="shopper-account-settings" className="vb-iphone-account-settings">
+        <h3>Privacy and account</h3>
+        {confirmDeletion ? <div className="vb-iphone-delete">
+          <p><strong>Permanently delete your account?</strong></p>
+          <p>This removes your VBazaar account, order requests and chats. It cannot be undone.</p>
+          <button type="button" className="secondary" disabled={busy} onClick={() => setConfirmDeletion(false)}>Cancel</button>
+          <button type="button" className="danger" disabled={busy} onClick={() => act(null, async () => {
+            await request(api, { action: "deleteAccount" });
+            setConfirmDeletion(false);
+            setAccountSettings(false);
+            await refresh(true);
+          })}>Delete permanently</button>
+        </div> : <button type="button" className="vb-iphone-delete-link" disabled={busy} onClick={() => setConfirmDeletion(true)}>Delete account</button>}
+      </div>}
     </section>}
   </main>;
 }
