@@ -27,6 +27,7 @@ struct Bakery: Codable, Identifiable, Hashable {
     let fa: String
     let path: String
     let image: String?
+    var logo: String? = nil
     let address: String
     let hours: String
 
@@ -47,7 +48,7 @@ struct Pastry: Decodable {
     let priceCents: Int?
     let unit: String
 
-    var name: String { en.isEmpty ? fa : en }
+    var name: String { [en, fa].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
 
 struct ShelfKit: Decodable {
@@ -73,6 +74,20 @@ struct Tour: Identifiable {
     var id: String { path }
 }
 
+func searchKey(_ value: String) -> String {
+    value.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+        .replacingOccurrences(of: "ي", with: "ی")
+        .replacingOccurrences(of: "ك", with: "ک")
+        .replacingOccurrences(of: "‌", with: " ")
+        .components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+}
+
+func searchMatches(_ query: String, _ fields: [String]) -> Bool {
+    let text = searchKey(fields.joined(separator: " "))
+    let words = searchKey(query).split(separator: " ")
+    return !words.isEmpty && words.allSatisfy { text.contains($0) }
+}
+
 struct BazaarHome: View {
     private enum Tab: Hashable { case explore, orders, owner }
     @State private var tab: Tab = .explore
@@ -86,7 +101,7 @@ struct BazaarHome: View {
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack {
-                RastehView(bakeries: bakeries, search: $search, matches: matches, loaded: loaded, openShelf: showShelf)
+                RastehView(bakeries: bakeries, search: $search, matches: matches, shopMatches: bakeries.filter { searchMatches(search, [$0.en, $0.fa]) }, loaded: loaded, openShelf: showShelf)
                 .refreshable { await loadShops() }
                 .toolbar(.hidden, for: .navigationBar)
                 .toolbarBackground(BazaarPalette.paper, for: .tabBar)
@@ -126,7 +141,7 @@ struct BazaarHome: View {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return [] }
         return results.filter {
-            [$0.pastry.en, $0.pastry.fa, $0.bakery.en, $0.bakery.fa].contains { $0.localizedCaseInsensitiveContains(term) }
+            searchMatches(term, [$0.pastry.en, $0.pastry.fa])
         }
     }
 
