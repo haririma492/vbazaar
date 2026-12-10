@@ -5,6 +5,7 @@ import { useBasket } from "@/components/basket/useBasket";
 import { launchShop, launchShops, type LaunchShop } from "@/lib/iphone/release";
 import type { ShopOrder } from "@/lib/iphone/orders";
 import ShopMaintenance from "./ShopMaintenance";
+import StoreRegistration from "./StoreRegistration";
 import { request } from "./client";
 import "./iphone.css";
 
@@ -42,6 +43,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
     }).catch(() => {});
     return () => { active = false; };
   }, []);
+  const [registering, setRegistering] = useState(false);
   const [ownerSigned, setOwnerSigned] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -143,6 +145,8 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
     await refresh();
   }
 
+  if (owner && registering) return <main className="vb-iphone" dir="ltr" lang="en"><StoreRegistration onBack={() => setRegistering(false)} /></main>;
+
   return <main className="vb-iphone" dir="ltr" lang="en">
     <header className="vb-iphone-header">
       {logos[shop] && <img src={logos[shop]!} alt={`${selected.en} logo`} style={{ width: 96, height: 64, objectFit: "contain", background: "white", borderRadius: 8 }} />}
@@ -164,6 +168,10 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
       <button disabled={busy}>Sign in to {selected.en}</button>
     </form>}
 
+    {owner && !ownerSigned && <section>
+      <h2>New to VBazaar? · فروشگاه جدید</h2>
+      <button type="button" className="secondary" onClick={() => setRegistering(true)}>+ Register a new store · ثبت فروشگاه جدید</button>
+    </section>}
     {!owner && !opened && <section>
       <h2>Order from {selected.en}</h2>
       {picked.length ? <>
