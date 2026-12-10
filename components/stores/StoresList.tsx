@@ -53,6 +53,14 @@ function ago(at: string | null): string {
 const TONE: Record<string, string> = { work: "text-amber-200", you: "text-rose-200", ready: "text-emerald-200", live: "text-emerald-300" };
 
 export default function StoresList() {
+  const [applications, setApplications] = useState<Array<{ id: string; nameEn: string; nameFa: string; category: string; contact: string; phone: string; email: string; address: string; hours: string; website: string; createdAt: string }>>([]);
+  const [applicationError, setApplicationError] = useState<string | null>(null);
+  useEffect(() => {
+    const load = () => getJson<{ applications: typeof applications }>("/api/iphone/register").then(o => { setApplications(o.applications); setApplicationError(null); }).catch(e => setApplicationError((e as Error).message));
+    void load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
+  }, []);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -74,6 +82,16 @@ export default function StoresList() {
         </div>
       </header>
       <Said text={err} />
+      <Card>
+        <Bi fa="درخواست‌های ثبت فروشگاه" en={`New store applications (${applications.length})`} className="text-[16px] font-bold text-amber-100" />
+        <Said text={applicationError} />
+        {applications.map(a => <div key={a.id} dir="ltr" className="mt-3 border-t border-white/10 pt-3 text-left text-[13px]">
+          <p className="font-bold">{a.nameEn} · {a.nameFa}</p>
+          <p>{a.category} · {a.contact}</p><p>{a.phone} · {a.email}</p>
+          <p>{a.address} · {a.hours}</p><p>{a.website}</p><p>{when(a.createdAt)}</p>
+          <a href="/stores/new" className="text-amber-200 underline">Verify and create store using existing onboarding</a>
+        </div>)}
+      </Card>
       {/* How the owners use their pages (owner, 2026-11-06: "count store owners using their password and visiting
           their page"). A visit is a sitting: the page is open, then 30 min with nothing. The operator is never counted. */}
       {rows && rows.length > 0 && (() => {
