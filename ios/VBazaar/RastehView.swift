@@ -46,6 +46,7 @@ struct RastehView: View {
     let matches: [PastryResult]
     let shopMatches: [Bakery]
     let loaded: Bool
+    let searchIncomplete: Bool
     let openShelf: (PastryResult) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 43.0
@@ -67,8 +68,11 @@ struct RastehView: View {
                     }
                     if !loaded {
                         ProgressView("Searching products…").frame(maxWidth: .infinity)
-                    } else if matches.isEmpty && shopMatches.isEmpty {
+                    } else if matches.isEmpty && shopMatches.isEmpty && !searchIncomplete {
                         ContentUnavailableView.search(text: search)
+                    }
+                    if loaded && searchIncomplete {
+                        Text("Some products could not be loaded. Pull down to retry.").font(.footnote).foregroundStyle(BazaarPalette.muted)
                     }
                     if !matches.isEmpty {
                         Text("Products · محصولات").font(.system(.title2, design: .serif)).accessibilityAddTraits(.isHeader)
@@ -196,9 +200,12 @@ private struct BakeryPhoto: View {
 
     var body: some View {
         GeometryReader { geometry in
-            Image(bakery.cover).resizable().scaledToFill()
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .clipped()
+            AsyncImage(url: bakery.image.flatMap { $0.isEmpty ? nil : Site.url($0) }) { phase in
+                if let image = phase.image { image.resizable().scaledToFill() }
+                else { Image(bakery.cover).resizable().scaledToFill() }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
         }
         .frame(height: height)
         .accessibilityHidden(true)
