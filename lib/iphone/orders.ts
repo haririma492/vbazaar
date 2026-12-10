@@ -8,7 +8,7 @@ const orderKey = (shop: LaunchShop) => `iphone/orders/${shop}.json`;
 const shopperKey = (lookup: string) => `iphone/shoppers/${lookup}.json`;
 
 type Shopper = { id: string; lastFour: string };
-export type OrderItem = { label: string; quantity: number; detail?: string };
+export type OrderItem = { label: string; quantity: number; detail?: string; imageUrl?: string };
 export type OrderMessage = { id: string; author: "shop" | "shopper"; text: string; createdAt: string };
 export type ShopOrder = {
   id: string; shopper: string; shop: LaunchShop; createdAt: string;
