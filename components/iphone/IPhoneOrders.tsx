@@ -22,7 +22,7 @@ function ProductThumbnail({ src }: { src?: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   return <span className="vb-iphone-thumb" aria-hidden="true">
-    {src && !failed ? <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span>—</span>}
+    {src && !failed ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span>—</span>}
   </span>;
 }
 
@@ -60,6 +60,10 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   const outbox = useRef<{ signature: string; id: string }>();
   const basket = useBasket();
   const selected = launchShop(shop)!;
+  useEffect(() => {
+    const next = launchShop(initialShop ?? "")?.slug;
+    if (next) setShop(next);
+  }, [initialShop]);
   const shopNames: string[] = [selected.en, selected.fa];
   if (shop === "nuttime") shopNames.push("Nut Time"); // Baskets saved before store slugs may contain the old label.
   const picked = basket.lines.filter((line) => line.storeSlug === shop || (!line.storeSlug && shopNames.includes(line.merchant ?? "")));
@@ -112,7 +116,7 @@ export default function IPhoneOrders({ owner, initialShop }: { owner: boolean; i
   }
 
   async function placeOrder() {
-    const items = picked.map((line) => ({ label: line.label, detail: line.sub, quantity: line.qty, imageUrl: line.imageUrl && (/^\/(?![\/\\])/.test(line.imageUrl) || /^https:\/\//i.test(line.imageUrl)) ? line.imageUrl : undefined }));
+    const items = picked.map((line) => ({ label: line.label, detail: line.sub, quantity: line.qty, imageUrl: line.imageUrl && !line.imageUrl.includes("\\") && (/^\/(?![\/\\])/.test(line.imageUrl) || /^https:\/\//i.test(line.imageUrl)) ? line.imageUrl : undefined }));
     const order = { action: "order", shop, items, fulfillment, details };
     const signature = JSON.stringify(order);
     if (submission.current?.signature !== signature) submission.current = { signature, id: crypto.randomUUID() };
