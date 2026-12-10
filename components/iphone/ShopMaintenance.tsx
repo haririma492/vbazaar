@@ -7,7 +7,7 @@ import type { LaunchShop } from "@/lib/iphone/release";
 import { request } from "./client";
 
 type Catalogue = { products: Product[]; shelves: ShopShelf[] };
-const itemName = (p: Product) => p.en || p.fa || `Product ${p.n}`;
+const itemName = (p: Product) => [p.en, p.fa].filter(Boolean).join(" · ") || `Product ${p.n}`;
 
 async function jpeg(file: File): Promise<Blob> {
   const url = URL.createObjectURL(file);
@@ -32,6 +32,8 @@ export default function ShopMaintenance({ shop }: { shop: LaunchShop }) {
   const [tab, setTab] = useState<"products" | "shelves" | "tour">("products");
   const [catalogue, setCatalogue] = useState<Catalogue>({ products: [], shelves: [] });
   const [productNumber, setProductNumber] = useState(0);
+  const [nameEn, setNameEn] = useState("");
+  const [nameFa, setNameFa] = useState("");
   const [price, setPrice] = useState("");
   const [shelfId, setShelfId] = useState("");
   const [selection, setSelection] = useState<number[]>([]);
@@ -83,15 +85,17 @@ export default function ShopMaintenance({ shop }: { shop: LaunchShop }) {
     {tab === "products" && <>
       <label>Product<select value={productNumber} onChange={(e) => {
         const n = Number(e.target.value), next = catalogue.products.find((item) => item.n === n);
-        setProductNumber(n); setPrice(next?.priceCents == null ? "" : (next.priceCents / 100).toFixed(2)); setFile(null); setResult("");
+        setProductNumber(n); setNameEn(next?.en ?? ""); setNameFa(next?.fa ?? ""); setPrice(next?.priceCents == null ? "" : (next.priceCents / 100).toFixed(2)); setFile(null); setResult("");
       }}><option value={0}>Choose a product</option>{catalogue.products.map((item) => <option value={item.n} key={item.n}>{itemName(item)}</option>)}</select></label>
       {product && <>
         <form onSubmit={(event) => submit(event, async () => {
-          await request(ownerApi, { action: "product", n: product.n, price });
+          await request(ownerApi, { action: "product", n: product.n, price, en: nameEn.trim(), fa: nameFa.trim() });
           await load();
-        }, "Price updated.")}>
+        }, "Product updated.")}>
+          <label>English product title<input required maxLength={120} value={nameEn} onChange={(e) => setNameEn(e.target.value)} /></label>
+          <label lang="fa">نام فارسی محصول<input required dir="rtl" lang="fa" maxLength={120} value={nameFa} onChange={(e) => setNameFa(e.target.value)} /></label>
           <label>Price in CAD per {product.unit}<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
-          <button disabled={busy}>Save price</button>
+          <button disabled={busy || !nameEn.trim() || !nameFa.trim()}>Save product</button>
         </form>
         <form onSubmit={(event) => submit(event, async () => {
           const form = await photoData("product");

@@ -27,6 +27,7 @@ struct Bakery: Codable, Identifiable, Hashable {
     let fa: String
     let path: String
     let image: String?
+    var logo: String? = nil
     let address: String
     let hours: String
 
@@ -47,7 +48,7 @@ struct Pastry: Decodable {
     let priceCents: Int?
     let unit: String
 
-    var name: String { en.isEmpty ? fa : en }
+    var name: String { [en, fa].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
 
 struct ShelfKit: Decodable {
@@ -66,35 +67,64 @@ struct PastryResult: Identifiable {
     var id: String { "\(bakery.slug):\(pastry.id)" }
 }
 
-struct Tour: Identifiable {
+struct Tour: Identifiable, Hashable {
     let bakery: Bakery
     let path: String
     let title: String
     var id: String { path }
 }
 
+func searchKey(_ value: String) -> String {
+    value.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+        .replacingOccurrences(of: "ي", with: "ی")
+        .replacingOccurrences(of: "ك", with: "ک")
+        .replacingOccurrences(of: "‌", with: " ")
+        .components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+}
+
+func searchMatches(_ query: String, _ fields: [String]) -> Bool {
+    let text = searchKey(fields.joined(separator: " "))
+    let words = searchKey(query).split(separator: " ")
+    return !words.isEmpty && words.allSatisfy { text.contains($0) }
+}
+
 struct BazaarHome: View {
     private enum Tab: Hashable { case explore, orders, owner }
     @State private var tab: Tab = .explore
     @State private var bakeries = Bakery.featured
-    @State private var tour: Tour?
+    @State private var explorePath = NavigationPath()
     @State private var orderShop = ""
     @State private var search = ""
     @State private var results: [PastryResult] = []
     @State private var loaded = false
+    @State private var searchIncomplete = false
 
     var body: some View {
         TabView(selection: $tab) {
-            NavigationStack {
-                RastehView(bakeries: bakeries, search: $search, matches: matches, loaded: loaded, openShelf: showShelf)
+            NavigationStack(path: $explorePath) {
+                RastehView(bakeries: bakeries, search: $search, matches: matches, shopMatches: bakeries.filter { searchMatches(search, [$0.en, $0.fa]) }, loaded: loaded, searchIncomplete: searchIncomplete, openShelf: showShelf)
                 .refreshable { await loadShops() }
                 .toolbar(.hidden, for: .navigationBar)
                 .toolbarBackground(BazaarPalette.paper, for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
                 .navigationDestination(for: Bakery.self) { bakery in
                     BakeryView(bakery: bakery, tour: { mode, path in
-                        tour = Tour(bakery: bakery, path: path, title: mode)
+                        explorePath.append(Tour(bakery: bakery, path: path, title: mode))
                     }, order: { openOrders(bakery) })
+                }
+                .navigationDestination(for: Tour.self) { route in
+                    BrowserPage(url: Site.url(route.path), purpose: .tour)
+                        .navigationTitle("\(route.bakery.en) · \(route.title)")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar(.visible, for: .navigationBar)
+                        .toolbar(.visible, for: .tabBar)
+                        .toolbarBackground(BazaarPalette.paper, for: .tabBar)
+                        .toolbarBackground(.visible, for: .tabBar)
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button("Order") { openOrders(route.bakery) }
+                            }
+                        }
                 }
             }.tabItem { Label("Explore", systemImage: "storefront") }.tag(Tab.explore)
 
@@ -105,28 +135,13 @@ struct BazaarHome: View {
         }
         .tint(BazaarPalette.accent)
         .task { await loadShops() }
-        .fullScreenCover(item: $tour) { route in
-            NavigationStack {
-                BrowserPage(url: Site.url(route.path), purpose: .tour)
-                    .navigationTitle("\(route.bakery.en) · \(route.title)")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Back") { tour = nil }
-                        }
-                        ToolbarItem(placement: .primaryAction) {
-                            Button("Order") { tour = nil; openOrders(route.bakery) }
-                        }
-                    }
-            }
-        }
     }
 
     private var matches: [PastryResult] {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return [] }
         return results.filter {
-            [$0.pastry.en, $0.pastry.fa, $0.bakery.en, $0.bakery.fa].contains { $0.localizedCaseInsensitiveContains(term) }
+            searchMatches(term, [$0.pastry.en, $0.pastry.fa])
         }
     }
 
@@ -136,18 +151,24 @@ struct BazaarHome: View {
         var path = URLComponents()
         path.path = result.bakery.path
         path.queryItems = [URLQueryItem(name: "shelf", value: result.shelf), URLQueryItem(name: "product", value: result.pastry.id)]
-        tour = Tour(bakery: result.bakery, path: path.string ?? result.bakery.path, title: "Free Tour")
+        explorePath.append(Tour(bakery: result.bakery, path: path.string ?? result.bakery.path, title: "Free Tour"))
     }
 
     private func loadShops() async {
+        loaded = false
         struct Response: Decodable { let shops: [Bakery] }
         if let response = try? await Site.get("/api/iphone/shops", as: Response.self), !response.shops.isEmpty {
             bakeries = response.shops
         }
         var collected: [PastryResult] = []
+        var failed = false
         for bakery in bakeries {
             struct Response: Decodable { let kit: ShelfKit }
-            guard let response = try? await Site.get("/api/kit/\(bakery.slug)", as: Response.self) else { continue }
+            guard let response = try? await Site.get("/api/kit/\(bakery.slug)", as: Response.self) else {
+                failed = true
+                collected.append(contentsOf: results.filter { $0.bakery.slug == bakery.slug })
+                continue
+            }
             var seen = Set<String>()
             for shelf in response.kit.shelves {
                 for pastry in shelf.sections.flatMap(\.products) where !pastry.name.isEmpty && seen.insert(pastry.id).inserted {
@@ -156,6 +177,7 @@ struct BazaarHome: View {
             }
         }
         results = collected
+        searchIncomplete = failed
         loaded = true
     }
 

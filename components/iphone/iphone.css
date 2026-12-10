@@ -55,3 +55,8 @@ html:has(.vb-iphone) body { background: #f8f3e9; }
 .vb-iphone fieldset input[type=checkbox] { width: 1.25rem; min-height: 1.5rem; }
 .vb-iphone-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
 .vb-iphone-products { max-height: 14rem; overflow: auto; }
+
+.vb-iphone-list li > .vb-iphone-thumb, .vb-iphone-thumb { flex: 0 0 48px; width: 48px; height: 48px; display: grid; place-items: center; overflow: hidden; border-radius: .5rem; background: var(--green); color: var(--muted); }
+.vb-iphone-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.vb-iphone-order-summary { display: flex; align-items: center; gap: .65rem; }
+.vb-iphone-list li > span:not(.vb-iphone-thumb) { min-width: 0; overflow-wrap: anywhere; }

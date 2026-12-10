@@ -44,7 +44,9 @@ struct RastehView: View {
     let bakeries: [Bakery]
     @Binding var search: String
     let matches: [PastryResult]
+    let shopMatches: [Bakery]
     let loaded: Bool
+    let searchIncomplete: Bool
     let openShelf: (PastryResult) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 43.0
@@ -57,13 +59,23 @@ struct RastehView: View {
                 searchField
                 if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     shopGrid
-                } else if !loaded {
-                    ProgressView("Looking up pastries").frame(maxWidth: .infinity).padding(.vertical, 30)
-                } else if matches.isEmpty {
-                    ContentUnavailableView.search(text: search)
-                } else {
-                    VStack(alignment: .leading, spacing: 9) {
-                        Text("Pastries across bakeries").font(.system(.title2, design: .serif)).accessibilityAddTraits(.isHeader)
+                 } else {
+                    if !shopMatches.isEmpty {
+                        Text("Stores · فروشگاه‌ها").font(.system(.title2, design: .serif)).accessibilityAddTraits(.isHeader)
+                        ForEach(shopMatches) { bakery in
+                            NavigationLink(value: bakery) { BakeryCard(bakery: bakery) }.buttonStyle(.plain)
+                        }
+                    }
+                    if !loaded {
+                        ProgressView("Searching products…").frame(maxWidth: .infinity)
+                    } else if matches.isEmpty && shopMatches.isEmpty && !searchIncomplete {
+                        ContentUnavailableView.search(text: search)
+                    }
+                    if loaded && searchIncomplete {
+                        Text("Some products could not be loaded. Pull down to retry.").font(.footnote).foregroundStyle(BazaarPalette.muted)
+                    }
+                    if !matches.isEmpty {
+                        Text("Products · محصولات").font(.system(.title2, design: .serif)).accessibilityAddTraits(.isHeader)
                         ForEach(matches) { result in
                             Button { openShelf(result) } label: { pastryRow(result) }.buttonStyle(.plain)
                         }
@@ -125,7 +137,7 @@ struct RastehView: View {
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(BazaarPalette.muted).accessibilityHidden(true)
-            TextField("Search pastries or bakeries", text: $search)
+            TextField("Search stores or products · جستجو", text: $search)
                 .accessibilityIdentifier("pastry-search")
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
@@ -164,8 +176,9 @@ struct RastehView: View {
             .clipShape(.rect(cornerRadius: 11))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(result.pastry.name).font(.headline)
-                Text(result.bakery.en).font(.subheadline).foregroundStyle(BazaarPalette.muted)
+                if !result.pastry.en.isEmpty { Text(result.pastry.en).font(.headline) }
+                if !result.pastry.fa.isEmpty { Text(result.pastry.fa).font(.subheadline) }
+                Text("\(result.bakery.en) · \(result.bakery.fa)").font(.subheadline).foregroundStyle(BazaarPalette.muted)
                 if let cents = result.pastry.priceCents {
                     Text("\((Double(cents) / 100).formatted(.currency(code: "CAD"))) / \(result.pastry.unit)")
                         .font(.footnote.weight(.semibold))
@@ -187,12 +200,30 @@ private struct BakeryPhoto: View {
 
     var body: some View {
         GeometryReader { geometry in
-            Image(bakery.cover).resizable().scaledToFill()
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .clipped()
+            AsyncImage(url: bakery.image.flatMap { $0.isEmpty ? nil : Site.url($0) }) { phase in
+                if let image = phase.image { image.resizable().scaledToFill() }
+                else { Image(bakery.cover).resizable().scaledToFill() }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
         }
         .frame(height: height)
         .accessibilityHidden(true)
+    }
+}
+
+private struct BakeryLogo: View {
+    let bakery: Bakery
+    var body: some View {
+        if let logo = bakery.logo, !logo.isEmpty {
+            AsyncImage(url: Site.url(logo)) { phase in
+                if let image = phase.image { image.resizable().scaledToFit() }
+            }
+            .frame(width: 72, height: 48)
+            .padding(5)
+            .background(.white, in: .rect(cornerRadius: 9))
+            .accessibilityLabel("\(bakery.en) logo")
+        }
     }
 }
 
@@ -202,6 +233,7 @@ private struct BakeryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             BakeryPhoto(bakery: bakery, height: 138)
+                .overlay(alignment: .topLeading) { BakeryLogo(bakery: bakery).padding(8) }
             HStack(alignment: .center, spacing: 6) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(bakery.en).font(.system(.headline, design: .serif)).foregroundStyle(BazaarPalette.ink)
@@ -246,6 +278,7 @@ struct BakeryView: View {
                             LinearGradient(colors: [.clear, .black.opacity(0.90)], startPoint: .top, endPoint: .bottom)
                         }
                     }
+                    .overlay(alignment: .topLeading) { BakeryLogo(bakery: bakery).padding(12) }
                     .clipShape(.rect(cornerRadius: 20))
                 if !bakery.address.isEmpty { Label(bakery.address, systemImage: "mappin.and.ellipse").foregroundStyle(BazaarPalette.muted) }
                 if !bakery.hours.isEmpty { Label(bakery.hours, systemImage: "clock").foregroundStyle(BazaarPalette.muted) }
