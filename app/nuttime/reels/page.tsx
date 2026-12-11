@@ -3,10 +3,33 @@ import styles from "./reels.module.css";
 
 const reel = "/media/reels/nutime-vbazaar-reel.mp4";
 
+const shareTitle = "Instagram Reel";
+const shareDescription = "Watch or download the 60-second Nutime reel on VBazaar.";
+const shareImage = {
+  url: "https://vbazaar.app/media/reels/nutime-instagram-reel-share.png",
+  width: 1200,
+  height: 630,
+  alt: "Nutime and VBazaar logos above the words Instagram Reel",
+};
+
 export const metadata: Metadata = {
   title: "Nutime Reel · Virtual Bazaar",
-  description: "Watch or download the 60-second Nutime storefront reel.",
+  description: shareDescription,
   robots: { index: false, follow: true },
+  openGraph: {
+    type: "website",
+    url: "https://vbazaar.app/nuttime/reels",
+    title: shareTitle,
+    description: shareDescription,
+    siteName: "VBazaar",
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: shareTitle,
+    description: shareDescription,
+    images: [shareImage],
+  },
 };
 
 export default function NutimeReelsPage() {
