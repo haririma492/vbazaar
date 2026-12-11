@@ -12,6 +12,11 @@ const nextConfig = {
   // by a person in a browser: plain text, never stale after a fix.
   async headers() {
     return [{
+      // This finished reel is public; the source walkthrough still uses private media.
+      source: "/media/reels/nutime-vbazaar-reel.mp4",
+      has: [{ type: "query", key: "download", value: "1" }],
+      headers: [{ key: "Content-Disposition", value: 'attachment; filename="Nutime-VBazaar-Reel.mp4"' }],
+    }, {
       source: "/gpu/:file*",
       headers: [
         { key: "Content-Type", value: "text/plain; charset=utf-8" },

@@ -14,3 +14,6 @@ next-env.d.ts
 __pycache__/
 /ios/VBazaar.xcodeproj/
 /ios/Info.plist
+
+# Generated from the approved reel in content/reels/nutime.
+/public/media/reels/nutime-vbazaar-reel.mp4

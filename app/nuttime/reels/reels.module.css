@@ -1,0 +1,55 @@
+.main {
+  min-height: 100svh;
+  background: #122a20;
+  color: #fff8e8;
+  padding: 24px 16px 44px;
+  text-align: center;
+}
+.content {
+  width: min(100%, 340px);
+  margin-inline: auto;
+}
+.header h1 {
+  margin: 14px 0 2px;
+  font-size: clamp(28px, 7vw, 38px);
+  line-height: 1.15;
+  font-weight: 750;
+}
+.header p { margin: 0 0 16px; color: #e8d7a9; }
+.back {
+  color: #f6dc9d;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+.player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border: 1px solid #526851;
+  border-radius: 18px;
+  background: #071a12;
+}
+.download {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #f5db97;
+  color: #13291f;
+  text-decoration: none;
+  font-weight: 700;
+}
+.download:hover { background: #ffe9b3; }
+.download:focus-visible, .back:focus-visible {
+  outline: 2px solid #fff8e8;
+  outline-offset: 4px;
+}
+.details { margin: 10px 0 0; color: #dfd4b9; font-size: 14px; }

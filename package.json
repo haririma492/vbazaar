@@ -6,7 +6,9 @@
     "node": ">=20"
   },
   "scripts": {
+    "predev": "node scripts/build-nutime-reel.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/build-nutime-reel.mjs",
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./scripts/test-resolve.mjs --test --experimental-strip-types \"lib/**/*.test.ts\"",
