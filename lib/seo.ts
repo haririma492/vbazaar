@@ -58,17 +58,17 @@ export const PAGES = {
     h1: "میدان بازار مجازی: نشانی مجازی مغازه‌ها — Virtual Bazaar square",
     description: "نشانی مجازی در بازار مجازی: در بازار قدم بزنید، جلوی هر مغازه بایستید و از مغازه‌ها خرید کنید. Your virtual address in the Virtual Bazaar — walk in and shop.",
   },
-  // About us (owner, 2026-11-15): who builds the bazaar, VCA™ in brief, and the CEO. Farsi /about, English /en/about.
+  // About us in Farsi and English.
   about: {
     path: "/about",
     title: "درباره بازار مجازی | تیم الگو در تورنتو و نشانی تجاری مجازی VCA™‎",
-    description: "درباره بازار مجازی: تیم Olgoo در نورث یورک تورنتو، مدیرعامل فرید حریری، و VCA™‎ نشانی تجاری مجازی که در آن آنلاین قدم می‌زنید.",
+    description: "با تیم الگو در نورث یورک تورنتو آشنا شوید و ببینید چطور با نشانی تجاری مجازی (VCA™‎) در بازار مجازی قدم می‌زنید و از مغازه‌های واقعی تورنتو خرید می‌کنید.",
     h1: "درباره بازار مجازی",
   },
   aboutEn: {
     path: "/en/about",
     title: "About Virtual Bazaar: the Toronto Team Behind VCA™ Virtual Stores",
-    description: "About Virtual Bazaar (vbazaar.app): Olgoo’s team in North York, Toronto, CEO Farid Hariri, and VCA™, the Virtual Commercial Address.",
+    description: "Learn about Olgoo's Toronto team and how Virtual Bazaar uses the Virtual Commercial Address (VCA™) to let you explore and shop at local stores online.",
     h1: "About Virtual Bazaar",
   },
 } as const;

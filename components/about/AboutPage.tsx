@@ -5,12 +5,7 @@ import "@/content/olgoo-vca/vca.css";
 import "@/components/home/home.css";
 import "./about.css";
 
-// About us (owner, 2026-11-15: "create an about us for vbazaar and speak about VCA in brief", with the CEO's photo
-// and the same text as olgoo.com/about's Leadership). Farsi at /about, English at /en/about. Every fact here is
-// already on olgoo.com (about, virtual-stores, the home page's FAQ): nothing new is claimed.
 type Lang = "fa" | "en";
-
-const PHOTO = "/media/team/farid-hariri-2026d.jpg";
 
 const T = {
   fa: {
@@ -27,13 +22,6 @@ const T = {
     ],
     facts: ["تأسیس ۲۰۲۲ · نورث یورک، تورنتو", "ثبت اختراع VCA™‎ در CIPO", "علائم تجاری VCA™‎ و Simourgh™‎"],
     walkCta: "در بازار قدم بزنید", joinCta: "مغازه‌تان را بیاورید",
-    leadK: "مدیریت",
-    name: "فرید حریری",
-    role: "بنیان‌گذار و مدیرعامل",
-    bio: [
-      "فرید حریری نزدیک به سه دهه در شرکت Oracle کار کرده و تخصص فنی در سیستم‌های سازمانی را با رهبری راهبردی و درک کسب‌وکار درآمیخته است. او تیم‌های مهندسی را رهبری کرده، مسائل پیچیدهٔ سازمانی را حل کرده و با مشتریان جهانی و گروه‌های توسعهٔ محصول همکاری داشته است. پیش از آن در دانشگاه صنعتی آریامهر در ایران مهندسی سیستم‌ها، تحقیق در عملیات و مدیریت پروژه درس می‌داد. او کارشناسی ارشد برنامه‌ریزی سیستم‌ها و تحقیق در عملیات و کارشناسی مهندسی صنایع دارد.",
-      "او به‌عنوان مدیرعامل، رهبری‌ای بر پایهٔ نوآوری، تفکر تحلیلی و برتری عملیاتی دارد. تخصص او هوش مصنوعی، یادگیری ماشین، زیرساخت ابری و سیستم‌های سازمانی را در بر می‌گیرد، و تمرکزش بر ساختن تیم‌های پربازده، رشد سازمان و تبدیل فناوری‌های نو به راه‌حل‌هایی مقیاس‌پذیر و ارزشمند است.",
-    ],
     contactH: "تماس", by: "ساخت الگو", olgoo: "https://olgoo.com/fa/about",
     tm: "VCA™‎ علامت تجاری Olgoo Enterprise Services Inc. است.",
   },
@@ -51,13 +39,6 @@ const T = {
     ],
     facts: ["Founded 2022 · North York, Toronto", "VCA™ patent filed with CIPO", "VCA™ and Simourgh™ trademarks"],
     walkCta: "Walk the bazaar", joinCta: "Bring your store",
-    leadK: "Leadership",
-    name: "Farid Hariri",
-    role: "Founder & Chief Executive Officer",
-    bio: [
-      "Farid Hariri brings nearly three decades of experience at Oracle Corporation, combining enterprise technology expertise, strategic leadership, and business acumen. He has led engineering teams, resolved complex enterprise challenges, and collaborated with global customers and product development groups. He also served as a professor at Aryamehr University of Technology in Iran, teaching Systems Engineering, Operations Research, and Project Management. He holds a Master’s degree in Systems Planning and Operations Research and a Bachelor’s degree in Industrial Engineering.",
-      "As CEO, Farid brings a leadership approach grounded in innovation, analytical thinking, and operational excellence. His expertise spans artificial intelligence, machine learning, cloud infrastructure, and enterprise systems. He focuses on building high-performing teams, driving organizational growth, and translating emerging technologies into scalable, commercially valuable solutions.",
-    ],
     contactH: "Contact", by: "Made by Olgoo", olgoo: "https://olgoo.com/about",
     tm: "VCA™ is a trademark of Olgoo Enterprise Services Inc.",
   },
@@ -76,14 +57,12 @@ export function aboutMetadata(lang: Lang): Metadata {
 function jsonLd(lang: Lang) {
   const t = T[lang];
   const url = `${SITE}${t.page.path}`;
-  const person = `${SITE}/about#farid-hariri`;
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { ...ORG, founder: { "@id": person } },
+      ORG,
       { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: SITE_NAME.fa, alternateName: SITE_NAME.en, inLanguage: ["fa", "en"], publisher: { "@id": ORG["@id"] } },
       { "@type": "AboutPage", "@id": `${url}#webpage`, url, name: t.page.title, description: t.page.description, inLanguage: lang, isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": ORG["@id"] }, primaryImageOfPage: `${SITE}${SHARE_IMAGE.url}` },
-      { "@type": "Person", "@id": person, name: "Farid Hariri", alternateName: "فرید حریری", jobTitle: lang === "fa" ? t.role : "Founder & Chief Executive Officer", image: `${SITE}${PHOTO}`, worksFor: { "@id": ORG["@id"] } },
       {
         "@type": "DefinedTerm", "@id": `${SITE}/about#vca`, name: "Virtual Commercial Address (VCA™)", alternateName: "نشانی تجاری مجازی",
         description: T.en.vca[0], inDefinedTermSet: "https://olgoo.com/virtual-commercial-address",
@@ -122,19 +101,6 @@ export default function AboutPage({ lang }: { lang: Lang }) {
               <a href="/vca/walk" className="ab-btn gold">{t.walkCta}</a>
               <a href={`${t.home}#pilot`} className="ab-btn ghost">{t.joinCta}</a>
             </p>
-          </div>
-        </section>
-        <section className="ab-sec" aria-labelledby="ab-lead-title">
-          <div className="hm-wrap">
-            <p className="hm-kicker">{t.leadK}</p>
-            <div className="ab-leader">
-              <img className="ab-leader-photo" src={PHOTO} alt={t.name} width={600} height={800} loading="lazy" />
-              <div>
-                <h2 className="vs-h3" id="ab-lead-title">{t.name}</h2>
-                <p className="ab-leader-role">{t.role}</p>
-                {t.bio.map((p) => <p key={p} className="ab-text">{p}</p>)}
-              </div>
-            </div>
           </div>
         </section>
         <section className="ab-sec" aria-labelledby="ab-contact">

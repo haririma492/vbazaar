@@ -12,13 +12,6 @@
 .vb-about .ab-btn { display: inline-block; padding: 12px 22px; border-radius: 6px; font-weight: 600; font-size: 15px; }
 .vb-about .ab-btn.gold { background: var(--gold-light); color: var(--navy-deep); }
 .vb-about .ab-btn.ghost { border: 1px solid rgba(212, 168, 67, 0.6); color: var(--gold-light); }
-/* The leader block, as on olgoo.com/about (site.css .ab-leader). */
-.vb-about .ab-leader { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 36px; align-items: start; }
-.vb-about .ab-leader-photo { width: 240px; height: auto; border-radius: 16px; border: 1px solid rgba(212, 168, 67, 0.4); display: block; }
-.vb-about .ab-leader .vs-h3 { margin: 0 0 4px; }
-.vb-about .ab-leader-role { margin: 0 0 16px; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: #F0DCA6; }
 @media (max-width: 760px) {
-  .vb-about .ab-leader { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .vb-about .ab-leader-photo { width: 180px; }
   .vb-about .ab-sec { padding: 36px 16px; }
 }
